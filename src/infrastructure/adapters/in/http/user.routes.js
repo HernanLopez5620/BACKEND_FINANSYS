@@ -1,0 +1,18 @@
+
+const { Router }     = require('express');
+const { verifyToken } = require('./jwt.middleware');
+
+const createUserRouter = (userController) => {
+  const router = Router();
+
+  router.post('/register', userController.register);
+  router.post('/login',    userController.login);
+  router.get('/profile',   verifyToken, userController.profile);
+  router.get('/',          userController.getUsers);
+
+  router.get('/test', (req, res) => res.json({ ok: true, msg: 'Ruta funciona' }));
+
+  return router;
+};
+
+module.exports = createUserRouter;

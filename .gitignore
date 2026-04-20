@@ -1,0 +1,26 @@
+# ============================================================
+# .gitignore — archivos que NUNCA se suben a GitHub
+# ============================================================
+
+# Variables de entorno con credenciales reales
+.env
+.env.local
+.env.production
+
+# Dependencias
+node_modules/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Coverage
+coverage/

@@ -1,0 +1,48 @@
+
+class UserController {
+  
+  constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase }) {
+    this.registerUseCase  = registerUseCase;
+    this.loginUseCase     = loginUseCase;
+    this.profileUseCase   = profileUseCase;
+    this.getUsersUseCase  = getUsersUseCase;
+  }
+
+  register = async (req, res) => {
+    try {
+      const result = await this.registerUseCase.execute(req.body);
+      return res.status(201).json({ ok: true, ...result });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  login = async (req, res) => {
+    try {
+      const result = await this.loginUseCase.execute(req.body);
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  profile = async (req, res) => {
+    try {
+      const user = await this.profileUseCase.execute(req.email);
+      return res.json({ ok: true, user });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  getUsers = async (req, res) => {
+    try {
+      const users = await this.getUsersUseCase.execute();
+      return res.json({ ok: true, users });
+    } catch (error) {
+      return res.status(500).json({ ok: false, msg: error.message });
+    }
+  };
+}
+
+module.exports = UserController;
