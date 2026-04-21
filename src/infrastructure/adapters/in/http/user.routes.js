@@ -1,3 +1,5 @@
+// infrastructure/adapters/in/http/user.routes.js
+// Las rutas reciben el controlador ya construido desde container.js
 
 const { Router }     = require('express');
 const { verifyToken } = require('./jwt.middleware');

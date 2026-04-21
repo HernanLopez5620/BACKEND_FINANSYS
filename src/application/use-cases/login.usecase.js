@@ -1,3 +1,5 @@
+// application/use-cases/login.usecase.js
+// Caso de uso: autenticar un usuario existente.
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
@@ -8,14 +10,14 @@ class LoginUseCase {
   }
 
   async execute({ email, password }) {
-    // Validar datos
+    // 1. Validar datos
     if (!email || !password) {
       const error = new Error('Faltan datos de email o password');
       error.statusCode = 400;
       throw error;
     }
 
-    // Buscar usuario
+    // 2. Buscar usuario
     const user = await this.userRepository.findByEmail(email);
     if (!user) {
       const error = new Error('Usuario no encontrado');
@@ -23,7 +25,7 @@ class LoginUseCase {
       throw error;
     }
 
-    // Verificar contraseña
+    // 3. Verificar contraseña
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       const error = new Error('Contraseña incorrecta');
@@ -31,9 +33,9 @@ class LoginUseCase {
       throw error;
     }
 
-    // Generar JWT
+    // 4. Generar JWT
     const token = jwt.sign(
-      { email: user.email },
+      { uid: user.uid, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );

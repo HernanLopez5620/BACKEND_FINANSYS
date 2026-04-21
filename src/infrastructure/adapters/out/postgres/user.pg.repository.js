@@ -1,3 +1,6 @@
+// infrastructure/adapters/out/postgres/user.pg.repository.js
+// Adaptador de SALIDA — implementa UserRepositoryPort usando PostgreSQL.
+// Si mañana cambiamos a MySQL, solo tocamos este archivo.
 
 const UserRepositoryPort = require('../../../../domain/ports/user.repository.port');
 const User               = require('../../../../domain/entities/user.entity');
@@ -14,10 +17,10 @@ class UserPgRepository extends UserRepositoryPort {
     return new User(result.rows[0]);
   }
 
-  async findById(id) {
+  async findById(uid) {
     const result = await db.query(
-      'SELECT * FROM users WHERE id = $1',
-      [id]
+      'SELECT * FROM users WHERE uid = $1',
+      [uid]
     );
     if (!result.rows[0]) return null;
     return new User(result.rows[0]);
@@ -25,7 +28,7 @@ class UserPgRepository extends UserRepositoryPort {
 
   async findAll() {
     const result = await db.query(
-      'SELECT id, email, username FROM users'
+      'SELECT uid, email, username FROM users'
     );
     return result.rows;
   }
@@ -35,7 +38,6 @@ class UserPgRepository extends UserRepositoryPort {
       'INSERT INTO users (email, password, username) VALUES ($1, $2, $3) RETURNING *',
       [email, hashedPassword, username]
     );
-    console.log('ROW:', result.rows[0]);
     return new User(result.rows[0]);
   }
 }

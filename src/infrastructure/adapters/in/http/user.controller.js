@@ -1,6 +1,9 @@
+// infrastructure/adapters/in/http/user.controller.js
+// Adaptador de ENTRADA — traduce HTTP a casos de uso.
+// Solo maneja req/res. Toda la lógica está en los casos de uso.
 
 class UserController {
-  
+  // Los casos de uso se inyectan por constructor desde container.js
   constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase }) {
     this.registerUseCase  = registerUseCase;
     this.loginUseCase     = loginUseCase;

@@ -1,3 +1,5 @@
+// src/index.js
+// Punto de entrada — solo arranca el servidor.
 
 require('dotenv').config();
 const app  = require('./app');

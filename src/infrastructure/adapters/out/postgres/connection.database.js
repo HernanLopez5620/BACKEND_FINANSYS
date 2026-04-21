@@ -1,3 +1,5 @@
+// infrastructure/adapters/out/postgres/connection.database.js
+// Igual que tu conexión original, solo movida al lugar correcto.
 
 require('dotenv').config();
 const { Pool } = require('pg');

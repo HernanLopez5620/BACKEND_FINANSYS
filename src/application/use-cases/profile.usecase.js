@@ -1,4 +1,4 @@
-
+// application/use-cases/profile.usecase.js
 class ProfileUseCase {
   constructor(userRepository) {
     this.userRepository = userRepository;

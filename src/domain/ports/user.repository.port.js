@@ -1,3 +1,6 @@
+// domain/ports/user.repository.port.js
+// Puerto (interfaz) — define QUÉ operaciones existen sobre usuarios.
+// El dominio solo conoce este contrato. No sabe si es PostgreSQL, MySQL u otro.
 
 class UserRepositoryPort {
   async findByEmail(email)              { throw new Error('No implementado'); }

@@ -1,8 +1,11 @@
 // src/app.js
-const express           = require('express');
-const cors              = require('cors');
-const { userRouter }    = require('./infrastructure/container');
-const latencyMiddleware = require('./infrastructure/adapters/in/http/latency.middleware');
+require('dotenv').config();
+const express              = require('express');
+const cors                 = require('cors');
+const { userRouter, gastoRouter } = require('./infrastructure/container');
+const latencyMiddleware    = require('./infrastructure/adapters/in/http/latency.middleware');
+const categoriaRoutes      = require('./infrastructure/adapters/in/http/categoria.routes');
+const presupuestoRoutes    = require('./infrastructure/adapters/in/http/presupuesto.routes');
 
 const app = express();
 
@@ -11,16 +14,18 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(latencyMiddleware);
 
-app.use('/api/v1/users', userRouter);
+// Rutas
+app.use('/api/v1/users',       userRouter);
+app.use('/api/v1/gastos',      gastoRouter);
+app.use('/api/v1/categorias',  categoriaRoutes);
+app.use('/api/v1/presupuestos',presupuestoRoutes);
 
 app.get('/health', (req, res) => res.json({ ok: true, servicio: 'finansys-api' }));
 
-app.use((req, res) => {
-  res.status(404).json({ ok: false, msg: 'Ruta no encontrada' });
-});
+app.use((req, res) => res.status(404).json({ ok: false, msg: 'Ruta no encontrada' }));
 
 app.use((err, req, res, next) => {
-  console.error('[APP] Error no controlado:', err);
+  console.error('[APP] Error:', err);
   res.status(500).json({ ok: false, msg: 'Error interno del servidor' });
 });
 
