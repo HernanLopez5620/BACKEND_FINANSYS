@@ -1,39 +1,52 @@
 // infrastructure/adapters/in/http/latency.middleware.js
-// Mide la latencia de cada endpoint y la guarda en la tabla logs
+// Guarda logs en BD (tabla logs) Y en archivo (Winston)
 
-const db = require('../../out/postgres/connection.database');
+const db     = require('../../out/postgres/connection.database');
+const logger = require('../../../logger/logger');
 
 const latencyMiddleware = async (req, res, next) => {
   const inicio = Date.now();
 
-  // Intercepta res.json para capturar el momento exacto de respuesta
   const originalJson = res.json.bind(res);
 
   res.json = function (body) {
-    const duracion = Date.now() - inicio;
-    const usuarioId = req.uid || null;
+    const duracion  = Date.now() - inicio;
+    const userId    = req.uid || null;
+    const metodo    = req.method;
+    const ruta      = req.originalUrl;
+    const status    = res.statusCode;
+    const ip        = req.ip || req.headers['x-forwarded-for'] || 'desconocida';
+    const userAgent = req.headers['user-agent'] || '';
 
-    // Guardar en tabla logs de forma asíncrona (no bloquea la respuesta)
+    // 1. Guardar en archivo con Winston
+    const logData = { userId, metodo, ruta, status, duracion_ms: duracion, ip };
+
+    if (status >= 500) {
+      logger.error(`${metodo} ${ruta}`, logData);
+    } else if (status >= 400) {
+      logger.warn(`${metodo} ${ruta}`, logData);
+    } else {
+      logger.info(`${metodo} ${ruta}`, logData);
+    }
+
+    // 2. Guardar en BD de forma asíncrona
     db.query(
       `INSERT INTO logs
         (user_id, servicio, accion, metodo, ruta, ip, user_agent, status_code, duracion_ms, metadata)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
-        usuarioId,
+        userId,
         'api',
-        `${req.method} ${req.path}`,
-        req.method,
-        req.originalUrl,
-        req.ip || req.headers['x-forwarded-for'] || 'desconocida',
-        req.headers['user-agent'] || '',
-        res.statusCode,
+        `${metodo} ${req.path}`,
+        metodo,
+        ruta,
+        ip,
+        userAgent,
+        status,
         duracion,
-        JSON.stringify({ query: req.query, body: req.body }),
+        JSON.stringify({ query: req.query }),
       ]
-    ).catch(err => console.error('[LOGS] Error guardando log:', err.message));
-
-    // Mostrar latencia en consola durante desarrollo
-    console.log(`[LATENCIA] ${req.method} ${req.originalUrl} → ${res.statusCode} | ${duracion}ms`);
+    ).catch(err => logger.error('Error guardando log en BD', { error: err.message }));
 
     return originalJson(body);
   };
