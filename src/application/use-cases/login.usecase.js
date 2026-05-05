@@ -40,7 +40,11 @@ class LoginUseCase {
       { expiresIn: '1h' }
     );
 
-    return { msg: 'Login exitoso', token };
+    return { 
+  msg: 'Login exitoso', 
+  token,
+  user: { uid: user.uid, email: user.email, username: user.username }
+};
   }
 }
 
