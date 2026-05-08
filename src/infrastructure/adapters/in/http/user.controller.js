@@ -3,12 +3,12 @@
 // Solo maneja req/res. Toda la lógica está en los casos de uso.
 
 class UserController {
-  // Los casos de uso se inyectan por constructor desde container.js
-  constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase }) {
-    this.registerUseCase  = registerUseCase;
-    this.loginUseCase     = loginUseCase;
-    this.profileUseCase   = profileUseCase;
-    this.getUsersUseCase  = getUsersUseCase;
+  constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase, updateProfileUseCase }) {
+    this.registerUseCase      = registerUseCase;
+    this.loginUseCase         = loginUseCase;
+    this.profileUseCase       = profileUseCase;
+    this.getUsersUseCase      = getUsersUseCase;
+    this.updateProfileUseCase = updateProfileUseCase;
   }
 
   register = async (req, res) => {
@@ -38,6 +38,16 @@ class UserController {
     }
   };
 
+  updateProfile = async (req, res) => {
+  try {
+    const user = await this.updateProfileUseCase.execute(req.uid, req.body);
+    return res.json({ ok: true, user });
+  } catch (error) {
+    console.error('[UPDATE PROFILE] Error:', error.message); // ← agregar
+    return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+  }
+};
+
   getUsers = async (req, res) => {
     try {
       const users = await this.getUsersUseCase.execute();
@@ -49,3 +59,5 @@ class UserController {
 }
 
 module.exports = UserController;
+
+
