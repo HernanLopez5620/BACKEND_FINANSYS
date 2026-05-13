@@ -6,18 +6,24 @@ const db                  = require('./connection.database');
 class GastoPgRepository extends GastoRepositoryPort {
 
   async findByUser(userId, { mes, anio, tipo, limite = 50, pagina = 1 } = {}) {
-    let sql = `
-      SELECT g.id, g.monto, g.descripcion, g.fecha, g.tipo,
-             c.nombre AS categoria, c.icono, c.color
-      FROM gastos g
-      JOIN categorias c ON c.id = g.categoria_id
-      WHERE g.user_id = $1
+  let sql = `
+    SELECT g.id, g.monto, g.descripcion, g.fecha, g.tipo,
+           c.nombre AS categoria, c.icono, c.color
+    FROM gastos g
+    JOIN categorias c ON c.id = g.categoria_id
+    WHERE g.user_id = $1
     `;
     const params = [userId];
     let i = 2;
 
-    if (mes && anio) { sql += ` AND EXTRACT(MONTH FROM g.fecha) = $${i++} AND EXTRACT(YEAR FROM g.fecha) = $${i++}`; params.push(mes, anio); }
-    if (tipo)        { sql += ` AND g.tipo = $${i++}`; params.push(tipo); }
+    if (mes && anio) { 
+      sql += ` AND EXTRACT(MONTH FROM g.fecha) = $${i++} AND EXTRACT(YEAR FROM g.fecha) = $${i++}`; 
+      params.push(mes, anio); 
+    }
+    if (tipo) { 
+      sql += ` AND g.tipo = $${i++}`; 
+      params.push(tipo); 
+    }
 
     sql += ` ORDER BY g.fecha DESC, g.id DESC LIMIT $${i++} OFFSET $${i++}`;
     params.push(parseInt(limite), (parseInt(pagina) - 1) * parseInt(limite));
