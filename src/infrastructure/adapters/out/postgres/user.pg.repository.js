@@ -14,6 +14,15 @@ class UserPgRepository extends UserRepositoryPort {
     return new User(result.rows[0]);
   }
 
+  async findByUsername(username) {
+  const result = await db.query(
+    'SELECT * FROM users WHERE username = $1',
+    [username]
+  );
+  if (!result.rows[0]) return null;
+  return new User(result.rows[0]);
+  }
+
   async findById(id) {
     const result = await db.query('SELECT * FROM users WHERE id = $1', [id]);
     if (!result.rows[0]) return null;

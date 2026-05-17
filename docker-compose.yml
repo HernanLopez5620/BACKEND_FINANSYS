@@ -26,6 +26,7 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_NAME=${DB_NAME}
       - JWT_SECRET=${JWT_SECRET}
+      - EXCHANGE_RATE_API_KEY=${EXCHANGE_RATE_API_KEY}
     depends_on:
       db:
         condition: service_healthy

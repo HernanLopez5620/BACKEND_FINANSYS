@@ -8,6 +8,7 @@ class UserRepositoryPort {
   async findAll()                       { throw new Error('No implementado'); }
   async create(email, hashedPassword, username) { throw new Error('No implementado'); }
   async updateProfile(id, campos)       { throw new Error('No implementado'); } // ← nuevo
+  async findByUsername(username) { throw new Error('No implementado'); }
 }
 
 module.exports = UserRepositoryPort;
