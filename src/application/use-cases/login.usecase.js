@@ -34,18 +34,19 @@ class LoginUseCase {
       throw error;
     }
 
-    const token = jwt.sign(
+   const token = jwt.sign(
       { uid: user.uid, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '24h' } // ← cambiar de '1h' a '24h'
     );
 
     return {
       msg: 'Login exitoso',
       token,
       user: {
-        uid: user.uid,
-        email: user.email,
+        uid:      user.uid,
+        email:    user.email,
+        nombre:   user.nombre,   // ← nuevo
         username: user.username
       }
     };

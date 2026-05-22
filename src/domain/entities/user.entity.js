@@ -2,19 +2,19 @@
 // Entidad pura — no depende de Express, pg, ni nada externo
 
 class User {
-  constructor({ id, uid, email, username, password, created_at }) {
-    this.uid        = uid || id; // acepta ambos nombres de columna
+  constructor({ id, uid, email, nombre, username, password, activo, created_at }) {
+    this.uid        = uid || id;
     this.email      = email;
-    this.username   = username;
-    this.password   = password;   // hash
+    this.nombre     = nombre;     // ← nombre real (Juan Carlos)
+    this.username   = username;   // ← usuario de login (JuanCa123)
+    this.password   = password;
+    this.activo     = activo;
     this.created_at = created_at;
   }
 
-  // Devuelve el usuario sin el campo password (para respuestas HTTP)
   toSafeObject() {
-    const { password, ...safe } = this; // uid queda incluido
+    const { password, ...safe } = this;
     return safe;
   }
 }
-
 module.exports = User;

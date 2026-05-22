@@ -6,39 +6,54 @@ const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
 
 class RegisterUseCase {
-  // Se inyecta el repositorio por constructor (nunca se instancia adentro)
   constructor(userRepository) {
     this.userRepository = userRepository;
   }
 
-  async execute({ email, password, username }) {
-    // 1. Validar que vengan los datos
-    if (!email || !password || !username) {
-      const error = new Error('Faltan datos');
+  async execute({ email, password, nombre, username }) {
+    // 1. Validar datos
+    if (!email || !password || !nombre || !username) {
+      const error = new Error('Faltan datos: email, password, nombre y username son requeridos');
       error.statusCode = 400;
       throw error;
     }
 
-    // 2. Verificar que el usuario no exista
-    const existing = await this.userRepository.findByEmail(email);
-    if (existing) {
-      const error = new Error('El usuario ya existe');
+    // 2. Validar formato del username
+    const regex = /^[a-zA-Z0-9_]{3,20}$/;
+    if (!regex.test(username)) {
+      const error = new Error('Username inválido: solo letras, números y _ (3-20 caracteres)');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    // 3. Verificar que el email no exista
+    const existingEmail = await this.userRepository.findByEmail(email);
+    if (existingEmail) {
+      const error = new Error('El correo ya está registrado');
       error.statusCode = 409;
       throw error;
     }
 
-    // 3. Hashear contraseña
+    // 4. Verificar que el username no exista
+    const existingUsername = await this.userRepository.findByUsername(username);
+    if (existingUsername) {
+      const error = new Error('El username ya está en uso');
+      error.statusCode = 409;
+      throw error;
+    }
+
+    // 5. Hashear contraseña
     const salt           = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // 4. Crear usuario
-    const newUser = await this.userRepository.create(email, hashedPassword, username);
+    // 6. Crear usuario
+    const newUser = await this.userRepository.create(email, hashedPassword, nombre, username);
 
-    // 5. Generar JWT
+    // 7. Generar JWT
     const token = jwt.sign(
       { uid: newUser.uid, email: newUser.email },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '24h' }
     );
 
     return { user: newUser.toSafeObject(), token };

@@ -4,13 +4,13 @@ class UpdateProfileUseCase {
     this.userRepository = userRepository;
   }
 
-  async execute(uid, { username, password }) {
-    if (!username && !password) {
+  async execute(uid, { nombre, username, password }) {
+    if (!nombre && !username && !password) {
       const error = new Error('Debes enviar al menos un campo para actualizar');
       error.statusCode = 400;
       throw error;
     }
-    const user = await this.userRepository.updateProfile(uid, { username, password });
+    const user = await this.userRepository.updateProfile(uid, { nombre, username, password });
     if (!user) {
       const error = new Error('Usuario no encontrado');
       error.statusCode = 404;

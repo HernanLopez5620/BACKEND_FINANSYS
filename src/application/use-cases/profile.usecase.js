@@ -5,13 +5,15 @@ class ProfileUseCase {
   }
 
   async execute(email) {
-    const user = await this.userRepository.findByEmail(email);
-    if (!user) {
-      const error = new Error('Usuario no encontrado');
-      error.statusCode = 404;
-      throw error;
-    }
-    return user.toSafeObject();
+  console.log('[PROFILE] Buscando usuario con email:', email);
+  const user = await this.userRepository.findByEmail(email);
+  console.log('[PROFILE] Usuario encontrado:', user);
+  if (!user) {
+    const error = new Error('Usuario no encontrado');
+    error.statusCode = 404;
+    throw error;
+  }
+  return user.toSafeObject();
   }
 }
 
