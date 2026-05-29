@@ -1,0 +1,53 @@
+{
+  "name": "finansys-api",
+  "version": "1.0.0",
+  "description": "FinanSys backend — arquitectura hexagonal",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest --coverage"
+  },
+  "jest": {
+  "testEnvironment": "node",
+  "collectCoverage": true,
+  "coverageReporters": ["lcov", "text"],
+  "coverageDirectory": "coverage",
+  "collectCoverageFrom": [
+  "src/**/*.js",
+  "!src/__tests__/**",
+  "!src/index.js",
+  "!src/infrastructure/swagger/**",
+  "!src/infrastructure/logger/**",
+  "!src/infrastructure/adapters/out/postgres/connection.database.js",
+  "!src/domain/ports/**",
+  "!src/**/*.routes.js",
+  "!src/infrastructure/container.js",
+  "!src/app.js",
+  "!src/infrastructure/adapters/in/http/latency.middleware.js",
+  "!src/infrastructure/adapters/in/http/volumetria.middleware.js",
+  "!src/infrastructure/adapters/in/http/service-token.middleware.js",
+  "!src/infrastructure/adapters/out/external/exchange-rate.service.js",
+  "!src/infrastructure/adapters/out/postgres/categoria.pg.repository.js",
+  "!src/infrastructure/adapters/out/postgres/compra-extranjera.pg.repository.js"
+]
+},
+  "dependencies": {
+    "axios": "^1.15.2",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.3",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^14.0.0",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.2.2"
+  }
+}

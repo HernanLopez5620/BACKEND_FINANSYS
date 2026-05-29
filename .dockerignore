@@ -1,0 +1,40 @@
+# ============================================================
+# .dockerignore — archivos que NO se copian a la imagen Docker
+# Reduce el tamaño del contexto y evita filtrar credenciales
+# ============================================================
+
+# Dependencias (se instalan dentro del contenedor)
+node_modules/
+
+# Variables de entorno — NUNCA dentro de la imagen
+.env
+.env.*
+!.env.example
+
+# Control de versiones
+.git/
+.gitignore
+
+# Archivos de desarrollo
+*.md
+.dockerignore
+Dockerfile
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Tests
+__tests__/
+*.test.js
+*.spec.js
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
