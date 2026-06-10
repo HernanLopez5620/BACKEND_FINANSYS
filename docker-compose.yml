@@ -1,13 +1,11 @@
 # ============================================================
 # docker-compose.yml — entorno local completo
-# Levanta la API + PostgreSQL juntos
+# Levanta la API + PostgreSQL + Frontend juntos
 # Uso: docker-compose up
 # ============================================================
-
-version: '3.9'
-
+ 
 services:
-
+ 
   # ── API FinanSys ──────────────────────────────────────────
   api:
     build:
@@ -17,7 +15,6 @@ services:
     ports:
       - "3000:3000"
     environment:
-      # Las credenciales vienen del .env del host, nunca hardcodeadas
       - NODE_ENV=production
       - PORT=3000
       - DB_HOST=db
@@ -31,8 +28,7 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
-    # Usuario no-root ya definido en el Dockerfile
-
+ 
   # ── PostgreSQL ────────────────────────────────────────────
   db:
     image: postgres:16-alpine
@@ -43,13 +39,25 @@ services:
       - POSTGRES_DB=${DB_NAME}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/schema_v2.sql:/docker-entrypoint-initdb.d/schema.sql
+      - ./database/schema_v2.sql:/docker-entrypoint-initdb.d/
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 10s
       timeout: 5s
       retries: 5
     restart: unless-stopped
-
+ 
+  # ── Frontend Flutter Web ──────────────────────────────────
+  frontend:
+    build:
+      context: C:\Users\HERNAN\Downloads\FRONTEND_-FINANSYS-main\FRONTEND_-FINANSYS-main
+      dockerfile: Dockerfile
+    container_name: finansys-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+ 
 volumes:
-  postgres_data:
+  postgres_data:d

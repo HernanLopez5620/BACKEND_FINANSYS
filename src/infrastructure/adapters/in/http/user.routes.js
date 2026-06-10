@@ -14,6 +14,8 @@ const createUserRouter = (userController) => {
   router.put('/profile',   verifyToken, userController.updateProfile); // ← nuevo
   router.get('/',          userController.getUsers);
   router.get('/test',      (req, res) => res.json({ ok: true, msg: 'Ruta funciona' }));
+  router.post('/forgot-password', userController.forgotPassword);
+  router.post('/reset-password',  userController.resetPassword);
 
   return router;
 };
