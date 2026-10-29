@@ -1,25 +1,27 @@
 // infrastructure/adapters/in/http/latency.middleware.js
-// Guarda logs en BD (tabla logs) Y en archivo (Winston)
+// Guarda logs en BD (tabla logs) Y en archivo (Winston).
+// Se registra al TERMINAR la respuesta (evento 'finish'), así también quedan
+// registradas las descargas de archivos (PDF/Excel), que no usan res.json.
 
 const db     = require('../../out/postgres/connection.database');
 const logger = require('../../../logger/logger');
 
-const latencyMiddleware = async (req, res, next) => {
+const latencyMiddleware = (req, res, next) => {
   // El latido de sesión (cada ~20 s) no se registra para no llenar los logs
   if (req.originalUrl.endsWith('/users/session')) return next();
 
   const inicio = Date.now();
+  // Se captura ahora: dentro de un router, req.path puede cambiar después
+  const accion = `${req.method} ${req.path}`;
 
-  const originalJson = res.json.bind(res);
-
-  res.json = function (body) {
+  res.on('finish', () => {
     const duracion  = Date.now() - inicio;
-    const userId    = req.uid || null;
+    const userId    = req.uid || null;   // lo asigna verifyToken (o login/registro)
     const metodo    = req.method;
     const ruta      = req.originalUrl;
     const status    = res.statusCode;
     const ip        = req.ip || req.headers['x-forwarded-for'] || 'desconocida';
-    const userAgent = req.headers['user-agent'] || '';
+    const userAgent = (req.headers['user-agent'] || '').slice(0, 255);
 
     // 1. Guardar en archivo con Winston
     const logData = { userId, metodo, ruta, status, duracion_ms: duracion, ip };
@@ -40,9 +42,9 @@ const latencyMiddleware = async (req, res, next) => {
       [
         userId,
         'api',
-        `${metodo} ${req.path}`,
+        accion.slice(0, 100),
         metodo,
-        ruta,
+        ruta.slice(0, 255),
         ip,
         userAgent,
         status,
@@ -50,9 +52,7 @@ const latencyMiddleware = async (req, res, next) => {
         JSON.stringify({ query: req.query }),
       ]
     ).catch(err => logger.error('Error guardando log en BD', { error: err.message }));
-
-    return originalJson(body);
-  };
+  });
 
   next();
 };

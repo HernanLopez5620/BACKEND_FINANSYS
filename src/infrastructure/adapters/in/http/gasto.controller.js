@@ -2,7 +2,7 @@
 class GastoController {
   constructor({ crearGastoUseCase, listarGastosUseCase, eliminarGastoUseCase,
                 actualizarGastoUseCase, resumenMesUseCase, porCategoriaUseCase,
-                comparacionMensualUseCase }) {
+                comparacionMensualUseCase, exportarReporteUseCase }) {
     this.crearGastoUseCase        = crearGastoUseCase;
     this.listarGastosUseCase      = listarGastosUseCase;
     this.eliminarGastoUseCase     = eliminarGastoUseCase;
@@ -10,6 +10,7 @@ class GastoController {
     this.resumenMesUseCase        = resumenMesUseCase;
     this.porCategoriaUseCase      = porCategoriaUseCase;
     this.comparacionMensualUseCase = comparacionMensualUseCase;
+    this.exportarReporteUseCase    = exportarReporteUseCase;
   }
 
   listar = async (req, res) => {
@@ -54,6 +55,21 @@ class GastoController {
       const data = await this.porCategoriaUseCase.execute(req.uid, mes, anio);
       res.json({ ok: true, data });
     } catch (e) { res.status(500).json({ ok: false, msg: e.message }); }
+  };
+
+  // Descarga el reporte mensual del usuario autenticado en PDF o Excel
+  exportar = async (req, res) => {
+    try {
+      const { formato, mes, anio } = req.query;
+      const { buffer, mime, nombreArchivo } = await this.exportarReporteUseCase.execute({
+        userId: req.uid, formato, mes, anio,
+      });
+      res.setHeader('Content-Type', mime);
+      res.setHeader('Content-Disposition', `attachment; filename="${nombreArchivo}"`);
+      res.setHeader('Content-Length', buffer.length);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.send(buffer);
+    } catch (e) { res.status(e.statusCode || 500).json({ ok: false, msg: e.message }); }
   };
 
   comparacion = async (req, res) => {

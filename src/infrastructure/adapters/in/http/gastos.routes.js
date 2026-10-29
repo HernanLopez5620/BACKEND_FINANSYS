@@ -176,6 +176,37 @@ const createGastoRouter = (gastoController) => {
    */
   router.get('/reportes/comparacion', gastoController.comparacion);
 
+  /**
+   * @swagger
+   * /api/v1/gastos/reportes/exportar:
+   *   get:
+   *     summary: Descargar el reporte mensual en PDF o Excel
+   *     tags: [Reportes]
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: formato
+   *         required: true
+   *         schema:
+   *           type: string
+   *           enum: [pdf, xlsx]
+   *       - in: query
+   *         name: mes
+   *         schema:
+   *           type: integer
+   *         example: 10
+   *       - in: query
+   *         name: anio
+   *         schema:
+   *           type: integer
+   *         example: 2026
+   *     responses:
+   *       200:
+   *         description: Archivo (PDF o XLSX)
+   */
+  router.get('/reportes/exportar',    gastoController.exportar);
+
   return router;
 };
 

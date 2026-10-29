@@ -17,6 +17,9 @@ const LogoutUseCase    = require('../application/use-cases/logout.usecase');
 const AdminPgRepository = require('./adapters/out/postgres/admin.pg.repository');
 const { ResumenAdminUseCase, ListarUsuariosAdminUseCase, ListarLogsAdminUseCase } = require('../application/use-cases/admin.usecase');
 const AdminController   = require('./adapters/in/http/admin.controller');
+const ExportarReporteUseCase = require('../application/use-cases/exportar-reporte.usecase');
+const PdfExporter       = require('./adapters/out/export/pdf.exporter');
+const ExcelExporter     = require('./adapters/out/export/excel.exporter');
 const createAdminRouter = require('./adapters/in/http/admin.routes');
 
 const {
@@ -63,10 +66,16 @@ const userController = new UserController({
   logoutUseCase,
 });
 
+const exportarReporteUseCase = new ExportarReporteUseCase({
+  gastoRepository,
+  userRepository,
+  exporters: { pdf: new PdfExporter(), xlsx: new ExcelExporter() },
+});
+
 const gastoController = new GastoController({
   crearGastoUseCase, listarGastosUseCase, eliminarGastoUseCase,
   actualizarGastoUseCase, resumenMesUseCase, porCategoriaUseCase,
-  comparacionMensualUseCase
+  comparacionMensualUseCase, exportarReporteUseCase
 });
 
 const adminRepository = new AdminPgRepository();
