@@ -8,7 +8,9 @@ process.env.JWT_SECRET = 'test_secret';
 // Mock del repositorio — no toca la BD real
 const mockUserRepository = {
   findByEmail: jest.fn(),
+  findByUsername: jest.fn(),
   create:      jest.fn(),
+  setSesionId: jest.fn(),
 };
 
 describe('RegisterUseCase', () => {
@@ -34,6 +36,7 @@ describe('RegisterUseCase', () => {
       registerUseCase.execute({
         email: 'test@gmail.com',
         password: '123456',
+        nombre: 'Carlos',
         username: 'carlos',
       })
     ).rejects.toMatchObject({ statusCode: 409 });
@@ -41,6 +44,7 @@ describe('RegisterUseCase', () => {
 
   test('debe crear usuario y devolver token si los datos son válidos', async () => {
     mockUserRepository.findByEmail.mockResolvedValue(null);
+    mockUserRepository.findByUsername.mockResolvedValue(null);
     mockUserRepository.create.mockResolvedValue({
       uid: 1,
       email: 'nuevo@gmail.com',
@@ -51,6 +55,7 @@ describe('RegisterUseCase', () => {
     const result = await registerUseCase.execute({
       email: 'nuevo@gmail.com',
       password: '123456',
+      nombre: 'Nuevo',
       username: 'nuevo',
     });
 

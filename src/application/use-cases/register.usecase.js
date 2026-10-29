@@ -4,6 +4,7 @@
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
+const crypto = require('crypto');
 
 class RegisterUseCase {
   constructor(userRepository) {
@@ -49,9 +50,12 @@ class RegisterUseCase {
     // 6. Crear usuario
     const newUser = await this.userRepository.create(email, hashedPassword, nombre, username);
 
-    // 7. Generar JWT
+    // 7. Generar JWT con sesión única
+    const sid = crypto.randomUUID();
+    await this.userRepository.setSesionId(newUser.uid, sid);
+
     const token = jwt.sign(
-      { uid: newUser.uid, email: newUser.email },
+      { uid: newUser.uid, email: newUser.email, sid },
       process.env.JWT_SECRET,
       { expiresIn: '24h' }
     );

@@ -3,6 +3,7 @@
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
+const crypto = require('crypto');
 
 class LoginUseCase {
   constructor(userRepository) {
@@ -34,10 +35,14 @@ class LoginUseCase {
       throw error;
     }
 
-   const token = jwt.sign(
-      { uid: user.uid, email: user.email },
+    // Sesión única: este login invalida cualquier sesión anterior de la cuenta
+    const sid = crypto.randomUUID();
+    await this.userRepository.setSesionId(user.uid, sid);
+
+    const token = jwt.sign(
+      { uid: user.uid, email: user.email, sid },
       process.env.JWT_SECRET,
-      { expiresIn: '24h' } // ← cambiar de '1h' a '24h'
+      { expiresIn: '24h' }
     );
 
     return {
@@ -47,7 +52,9 @@ class LoginUseCase {
         uid:      user.uid,
         email:    user.email,
         nombre:   user.nombre,   // ← nuevo
-        username: user.username
+        username: user.username,
+        tema:     user.tema || 'claro',
+        rol:      user.rol  || 'usuario',
       }
     };
   }

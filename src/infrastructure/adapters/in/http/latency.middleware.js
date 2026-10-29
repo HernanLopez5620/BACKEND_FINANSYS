@@ -5,6 +5,9 @@ const db     = require('../../out/postgres/connection.database');
 const logger = require('../../../logger/logger');
 
 const latencyMiddleware = async (req, res, next) => {
+  // El latido de sesión (cada ~20 s) no se registra para no llenar los logs
+  if (req.originalUrl.endsWith('/users/session')) return next();
+
   const inicio = Date.now();
 
   const originalJson = res.json.bind(res);

@@ -2,23 +2,28 @@
 // Adaptador de ENTRADA — traduce HTTP a casos de uso.
 // Solo maneja req/res. Toda la lógica está en los casos de uso.
 
+// infrastructure/adapters/in/http/user.controller.js
 class UserController {
-  constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase, 
-              updateProfileUseCase, checkUsernameUseCase,
-              forgotPasswordUseCase, resetPasswordUseCase }) { // ← nuevos
-  this.registerUseCase       = registerUseCase;
-  this.loginUseCase          = loginUseCase;
-  this.profileUseCase        = profileUseCase;
-  this.getUsersUseCase       = getUsersUseCase;
-  this.updateProfileUseCase  = updateProfileUseCase;
-  this.checkUsernameUseCase  = checkUsernameUseCase;
-  this.forgotPasswordUseCase = forgotPasswordUseCase; // ← nuevo
-  this.resetPasswordUseCase  = resetPasswordUseCase;  // ← nuevo
-    }
+  constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase,
+                updateProfileUseCase, checkUsernameUseCase,
+                forgotPasswordUseCase, resetPasswordUseCase, updateTemaUseCase,
+                logoutUseCase }) {
+    this.registerUseCase       = registerUseCase;
+    this.loginUseCase          = loginUseCase;
+    this.profileUseCase        = profileUseCase;
+    this.getUsersUseCase       = getUsersUseCase;
+    this.updateProfileUseCase  = updateProfileUseCase;
+    this.checkUsernameUseCase  = checkUsernameUseCase;
+    this.forgotPasswordUseCase = forgotPasswordUseCase;
+    this.resetPasswordUseCase  = resetPasswordUseCase;
+    this.updateTemaUseCase     = updateTemaUseCase;
+    this.logoutUseCase         = logoutUseCase;
+  }
 
   register = async (req, res) => {
     try {
       const result = await this.registerUseCase.execute(req.body);
+      req.uid = result.user.uid; // para que el log quede atribuido al usuario
       return res.status(201).json({ ok: true, ...result });
     } catch (error) {
       return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
@@ -28,6 +33,7 @@ class UserController {
   login = async (req, res) => {
     try {
       const result = await this.loginUseCase.execute(req.body);
+      req.uid = result.user.uid; // para que el log quede atribuido al usuario
       return res.json({ ok: true, ...result });
     } catch (error) {
       return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
@@ -44,25 +50,30 @@ class UserController {
   };
 
   updateProfile = async (req, res) => {
-  try {
-    const user = await this.updateProfileUseCase.execute(req.uid, req.body);
-    return res.json({ ok: true, user });
-  } catch (error) {
-    console.error('[UPDATE PROFILE] Error:', error.message); // ← agregar
-    return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
-  }
-};
-
-  getUsers = async (req, res) => {
     try {
-      const users = await this.getUsersUseCase.execute();
-      return res.json({ ok: true, users });
+      const user = await this.updateProfileUseCase.execute(req.uid, req.body);
+      return res.json({ ok: true, user });
+    } catch (error) {
+      console.error('[UPDATE PROFILE] Error:', error.message);
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  checkUsername = async (req, res) => {
+    try {
+      const { username } = req.params;
+      const regex = /^[a-zA-Z0-9_]{3,20}$/;
+      if (!regex.test(username)) {
+        return res.json({ ok: true, disponible: false, msg: 'Solo letras, números y _ (3-20 caracteres)' });
+      }
+      const existe = await this.checkUsernameUseCase.execute(username);
+      return res.json({ ok: true, disponible: !existe, msg: !existe ? 'Usuario disponible' : 'Usuario ya está en uso' });
     } catch (error) {
       return res.status(500).json({ ok: false, msg: error.message });
     }
   };
 
-    forgotPassword = async (req, res) => {
+  forgotPassword = async (req, res) => {
     try {
       const result = await this.forgotPasswordUseCase.execute(req.body);
       return res.json({ ok: true, ...result });
@@ -79,8 +90,38 @@ class UserController {
       return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
     }
   };
+
+  updateTema = async (req, res) => {
+    try {
+      const { tema } = req.body;
+      const user = await this.updateTemaUseCase.execute(req.uid, tema);
+      return res.json({ ok: true, user });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  // Cierra la sesión activa en el servidor (invalida el token)
+  logout = async (req, res) => {
+    try {
+      await this.logoutUseCase.execute(req.uid, req.sid);
+      return res.json({ ok: true, msg: 'Sesión cerrada' });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  // Verificación liviana: si llega hasta aquí, la sesión sigue siendo la activa
+  session = (req, res) => res.json({ ok: true });
+
+  getUsers = async (req, res) => {
+    try {
+      const users = await this.getUsersUseCase.execute();
+      return res.json({ ok: true, users });
+    } catch (error) {
+      return res.status(500).json({ ok: false, msg: error.message });
+    }
+  };
 }
 
 module.exports = UserController;
-
-

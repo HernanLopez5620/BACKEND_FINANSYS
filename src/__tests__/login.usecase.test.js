@@ -8,6 +8,7 @@ process.env.JWT_SECRET = 'test_secret';
 
 const mockUserRepository = {
   findByEmail: jest.fn(),
+  setSesionId: jest.fn(),
 };
 
 describe('LoginUseCase', () => {

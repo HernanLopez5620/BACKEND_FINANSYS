@@ -2,19 +2,23 @@
 // Entidad pura — no depende de Express, pg, ni nada externo
 
 class User {
-  constructor({ id, uid, email, nombre, username, password, activo, created_at }) {
+  constructor({ id, uid, email, nombre, username, password, activo, tema, created_at, sesion_id, rol }) {
     this.uid        = uid || id;
     this.email      = email;
-    this.nombre     = nombre;     // ← nombre real (Juan Carlos)
-    this.username   = username;   // ← usuario de login (JuanCa123)
+    this.nombre     = nombre;
+    this.username   = username;
     this.password   = password;
     this.activo     = activo;
+    this.tema       = tema || 'claro'; // ← nuevo
     this.created_at = created_at;
+    this.rol        = rol || 'usuario';
+    this.sesion_id  = sesion_id || null; // sesión única activa (nunca se expone)
   }
 
   toSafeObject() {
-    const { password, ...safe } = this;
+    const { password, sesion_id, ...safe } = this;
     return safe;
   }
 }
+
 module.exports = User;

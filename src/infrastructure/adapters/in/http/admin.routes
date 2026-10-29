@@ -1,0 +1,78 @@
+// infrastructure/adapters/in/http/admin.routes.js
+// Todas las rutas exigen sesión válida Y rol de administrador.
+
+const { Router }       = require('express');
+const { verifyToken }  = require('./jwt.middleware');
+const { requireAdmin } = require('./Admin.middleware');
+
+const createAdminRouter = (adminController) => {
+  const router = Router();
+
+  router.use(verifyToken);
+  router.use(requireAdmin);
+
+  /**
+   * @swagger
+   * /api/v1/admin/resumen:
+   *   get:
+   *     summary: Indicadores generales (solo administradores)
+   *     tags: [Admin]
+   *     security:
+   *       - bearerAuth: []
+   */
+  router.get('/resumen', adminController.resumen);
+
+  /**
+   * @swagger
+   * /api/v1/admin/usuarios:
+   *   get:
+   *     summary: Lista de usuarios, sin contraseñas (solo administradores)
+   *     tags: [Admin]
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: q
+   *         schema:
+   *           type: string
+   *         description: Busca por nombre, usuario o correo
+   */
+  router.get('/usuarios', adminController.usuarios);
+
+  /**
+   * @swagger
+   * /api/v1/admin/logs:
+   *   get:
+   *     summary: Registro de actividad, de todos o de un usuario (solo administradores)
+   *     tags: [Admin]
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: uid
+   *         schema:
+   *           type: integer
+   *       - in: query
+   *         name: metodo
+   *         schema:
+   *           type: string
+   *           enum: [GET, POST, PUT, DELETE]
+   *       - in: query
+   *         name: errores
+   *         schema:
+   *           type: boolean
+   *       - in: query
+   *         name: page
+   *         schema:
+   *           type: integer
+   *       - in: query
+   *         name: limit
+   *         schema:
+   *           type: integer
+   */
+  router.get('/logs', adminController.logs);
+
+  return router;
+};
+
+module.exports = createAdminRouter;

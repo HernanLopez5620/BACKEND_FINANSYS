@@ -12,15 +12,22 @@ const UpdateProfileUseCase  = require('../application/use-cases/update-profile.u
 const CheckUsernameUseCase  = require('../application/use-cases/check-username.usecase');
 const ForgotPasswordUseCase = require('../application/use-cases/forgot-password.usecase');
 const ResetPasswordUseCase  = require('../application/use-cases/reset-password.usecase');
+const UpdateTemaUseCase = require('../application/use-cases/update-tema.usecase');
+const LogoutUseCase    = require('../application/use-cases/logout.usecase');
+const AdminPgRepository = require('./adapters/out/postgres/admin.pg.repository');
+const { ResumenAdminUseCase, ListarUsuariosAdminUseCase, ListarLogsAdminUseCase } = require('../application/use-cases/admin.usecase');
+const AdminController   = require('./adapters/in/http/admin.controller');
+const createAdminRouter = require('./adapters/in/http/admin.routes');
+
 const {
   CrearGastoUseCase, ListarGastosUseCase, EliminarGastoUseCase,
   ActualizarGastoUseCase, ResumenMesUseCase, PorCategoriaUseCase,
   ComparacionMensualUseCase
-} = require('../application/use-cases/gastos/gastos.usecase');
+} = require('../application/use-cases/gastos.usecase');
 const UserController  = require('./adapters/in/http/user.controller');
 const GastoController = require('./adapters/in/http/gasto.controller');
 const createUserRouter  = require('./adapters/in/http/user.routes');
-const createGastoRouter = require('./adapters/in/http/gasto.routes');
+const createGastoRouter = require('./adapters/in/http/gastos.routes');
 
 const userRepository  = new UserPgRepository();
 const gastoRepository = new GastoPgRepository();
@@ -33,6 +40,9 @@ const updateProfileUseCase  = new UpdateProfileUseCase(userRepository);
 const checkUsernameUseCase  = new CheckUsernameUseCase(userRepository);
 const forgotPasswordUseCase = new ForgotPasswordUseCase(userRepository);
 const resetPasswordUseCase  = new ResetPasswordUseCase(userRepository);
+const updateTemaUseCase = new UpdateTemaUseCase(userRepository);
+const logoutUseCase     = new LogoutUseCase(userRepository);
+
 
 const crearGastoUseCase         = new CrearGastoUseCase(gastoRepository);
 const listarGastosUseCase       = new ListarGastosUseCase(gastoRepository);
@@ -42,11 +52,15 @@ const resumenMesUseCase         = new ResumenMesUseCase(gastoRepository);
 const porCategoriaUseCase       = new PorCategoriaUseCase(gastoRepository);
 const comparacionMensualUseCase = new ComparacionMensualUseCase(gastoRepository);
 
+
+
 const userController = new UserController({
   registerUseCase, loginUseCase, profileUseCase,
   getUsersUseCase, updateProfileUseCase, checkUsernameUseCase,
   forgotPasswordUseCase,
   resetPasswordUseCase,
+  updateTemaUseCase,
+  logoutUseCase,
 });
 
 const gastoController = new GastoController({
@@ -55,7 +69,15 @@ const gastoController = new GastoController({
   comparacionMensualUseCase
 });
 
+const adminRepository = new AdminPgRepository();
+const adminController = new AdminController({
+  resumenAdminUseCase:        new ResumenAdminUseCase(adminRepository),
+  listarUsuariosAdminUseCase: new ListarUsuariosAdminUseCase(adminRepository),
+  listarLogsAdminUseCase:     new ListarLogsAdminUseCase(adminRepository),
+});
+
 const userRouter  = createUserRouter(userController);
+const adminRouter = createAdminRouter(adminController);
 const gastoRouter = createGastoRouter(gastoController);
 
-module.exports = { userRouter, gastoRouter };
+module.exports = { userRouter, gastoRouter, adminRouter };

@@ -4,7 +4,7 @@ const express              = require('express');
 const cors                 = require('cors');
 const swaggerUi            = require('swagger-ui-express');
 const swaggerSpec          = require('./infrastructure/swagger/swagger');
-const { userRouter, gastoRouter } = require('./infrastructure/container');
+const { userRouter, gastoRouter, adminRouter } = require('./infrastructure/container');
 const latencyMiddleware    = require('./infrastructure/adapters/in/http/latency.middleware');
 const categoriaRoutes      = require('./infrastructure/adapters/in/http/categoria.routes');
 const presupuestoRoutes    = require('./infrastructure/adapters/in/http/presupuesto.routes');
@@ -23,6 +23,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Rutas
 app.use('/api/v1/users',               userRouter);
 app.use('/api/v1/gastos',              gastoRouter);
+app.use('/api/v1/admin',               adminRouter);
 app.use('/api/v1/categorias',          categoriaRoutes);
 app.use('/api/v1/presupuestos',        presupuestoRoutes);
 app.use('/api/v1/divisas',             exchangeRateRoutes);

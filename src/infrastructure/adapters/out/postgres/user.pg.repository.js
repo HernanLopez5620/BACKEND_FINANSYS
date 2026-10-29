@@ -79,10 +79,32 @@ class UserPgRepository extends UserRepositoryPort {
     values.push(uid);
     const result = await db.query(
       `UPDATE users SET ${fields.join(', ')} WHERE uid = $${i} 
-       RETURNING uid, email, nombre, username, activo, created_at`,
+       RETURNING uid, email, nombre, username, activo, rol, created_at`,
       values
     );
     return result.rows[0];
+  }
+
+  // Sesión única: guardar el sid activo reemplaza (y por tanto invalida) al anterior
+  async setSesionId(uid, sid) {
+    await db.query('UPDATE users SET sesion_id = $1 WHERE uid = $2', [sid, uid]);
+  }
+
+  // Solo borra la sesión si sigue siendo la misma (no cierra una sesión más nueva)
+  async clearSesionId(uid, sid) {
+    await db.query(
+      'UPDATE users SET sesion_id = NULL WHERE uid = $1 AND sesion_id = $2',
+      [uid, sid]
+    );
+  }
+
+  async updateTema(uid, tema) {
+  const result = await db.query(
+    `UPDATE users SET tema = $1 WHERE uid = $2
+     RETURNING uid, email, nombre, username, activo, tema, rol, created_at`,
+    [tema, uid]
+  );
+  return result.rows[0];
   }
 }
 
