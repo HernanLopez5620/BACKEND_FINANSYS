@@ -4,7 +4,7 @@
 // infrastructure/adapters/in/http/user.routes.js
 const { Router }      = require('express');
 const { verifyToken } = require('./jwt.middleware');
-const { requireAdmin } = require('./admin.middleware');
+const { requireAdmin } = require('./Admin.middleware');
 
 const createUserRouter = (userController) => {
   const router = Router();
@@ -13,6 +13,7 @@ const createUserRouter = (userController) => {
   router.post('/login',             userController.login);
   router.post('/logout',            verifyToken, userController.logout);
   router.get('/session',            verifyToken, userController.session);
+  router.get('/backup',             verifyToken, userController.backup);
   router.get('/profile',            verifyToken, userController.profile);
   router.put('/profile',            verifyToken, userController.updateProfile);
   router.put('/tema',               verifyToken, userController.updateTema);

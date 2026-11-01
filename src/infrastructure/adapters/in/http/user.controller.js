@@ -7,7 +7,7 @@ class UserController {
   constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase,
                 updateProfileUseCase, checkUsernameUseCase,
                 forgotPasswordUseCase, resetPasswordUseCase, updateTemaUseCase,
-                logoutUseCase }) {
+                logoutUseCase, backupUseCase }) {
     this.registerUseCase       = registerUseCase;
     this.loginUseCase          = loginUseCase;
     this.profileUseCase        = profileUseCase;
@@ -18,6 +18,7 @@ class UserController {
     this.resetPasswordUseCase  = resetPasswordUseCase;
     this.updateTemaUseCase     = updateTemaUseCase;
     this.logoutUseCase         = logoutUseCase;
+    this.backupUseCase         = backupUseCase;
   }
 
   register = async (req, res) => {
@@ -35,6 +36,20 @@ class UserController {
       const result = await this.loginUseCase.execute(req.body);
       req.uid = result.user.uid; // para que el log quede atribuido al usuario
       return res.json({ ok: true, ...result });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  // Descarga la copia de seguridad (JSON) de los datos del usuario autenticado
+  backup = async (req, res) => {
+    try {
+      const { buffer, mime, nombreArchivo } = await this.backupUseCase.execute({ userId: req.uid });
+      res.setHeader('Content-Type', mime);
+      res.setHeader('Content-Disposition', `attachment; filename="${nombreArchivo}"`);
+      res.setHeader('Content-Length', buffer.length);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.send(buffer);
     } catch (error) {
       return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
     }

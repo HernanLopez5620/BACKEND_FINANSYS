@@ -20,6 +20,8 @@ const AdminController   = require('./adapters/in/http/admin.controller');
 const ExportarReporteUseCase = require('../application/use-cases/exportar-reporte.usecase');
 const PdfExporter       = require('./adapters/out/export/pdf.exporter');
 const ExcelExporter     = require('./adapters/out/export/excel.exporter');
+const BackupUseCase    = require('../application/use-cases/backup.usecase');
+const BackupPgRepository = require('./adapters/out/postgres/backup.pg.repository');
 const createAdminRouter = require('./adapters/in/http/admin.routes');
 
 const {
@@ -57,6 +59,8 @@ const comparacionMensualUseCase = new ComparacionMensualUseCase(gastoRepository)
 
 
 
+const backupUseCase = new BackupUseCase({ backupRepository: new BackupPgRepository() });
+
 const userController = new UserController({
   registerUseCase, loginUseCase, profileUseCase,
   getUsersUseCase, updateProfileUseCase, checkUsernameUseCase,
@@ -64,6 +68,7 @@ const userController = new UserController({
   resetPasswordUseCase,
   updateTemaUseCase,
   logoutUseCase,
+  backupUseCase,
 });
 
 const exportarReporteUseCase = new ExportarReporteUseCase({
