@@ -11,6 +11,7 @@ const createUserRouter = (userController) => {
 
   router.post('/register',          userController.register);
   router.post('/login',             userController.login);
+  router.post('/google',            userController.loginGoogle);
   router.post('/logout',            verifyToken, userController.logout);
   router.get('/session',            verifyToken, userController.session);
   router.get('/backup',             verifyToken, userController.backup);

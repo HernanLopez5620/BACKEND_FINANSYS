@@ -22,6 +22,8 @@ const PdfExporter       = require('./adapters/out/export/pdf.exporter');
 const ExcelExporter     = require('./adapters/out/export/excel.exporter');
 const BackupUseCase    = require('../application/use-cases/backup.usecase');
 const BackupPgRepository = require('./adapters/out/postgres/backup.pg.repository');
+const LoginGoogleUseCase   = require('../application/use-cases/login-google.usecase');
+const GoogleVerifierService = require('./adapters/out/external/google-verifier.service');
 const createAdminRouter = require('./adapters/in/http/admin.routes');
 
 const {
@@ -61,6 +63,11 @@ const comparacionMensualUseCase = new ComparacionMensualUseCase(gastoRepository)
 
 const backupUseCase = new BackupUseCase({ backupRepository: new BackupPgRepository() });
 
+const loginGoogleUseCase = new LoginGoogleUseCase({
+  userRepository,
+  googleVerifier: new GoogleVerifierService(),
+});
+
 const userController = new UserController({
   registerUseCase, loginUseCase, profileUseCase,
   getUsersUseCase, updateProfileUseCase, checkUsernameUseCase,
@@ -69,6 +76,7 @@ const userController = new UserController({
   updateTemaUseCase,
   logoutUseCase,
   backupUseCase,
+  loginGoogleUseCase,
 });
 
 const exportarReporteUseCase = new ExportarReporteUseCase({

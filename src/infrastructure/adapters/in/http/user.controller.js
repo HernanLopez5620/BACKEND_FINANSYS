@@ -7,7 +7,7 @@ class UserController {
   constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase,
                 updateProfileUseCase, checkUsernameUseCase,
                 forgotPasswordUseCase, resetPasswordUseCase, updateTemaUseCase,
-                logoutUseCase, backupUseCase }) {
+                logoutUseCase, backupUseCase, loginGoogleUseCase }) {
     this.registerUseCase       = registerUseCase;
     this.loginUseCase          = loginUseCase;
     this.profileUseCase        = profileUseCase;
@@ -19,6 +19,7 @@ class UserController {
     this.updateTemaUseCase     = updateTemaUseCase;
     this.logoutUseCase         = logoutUseCase;
     this.backupUseCase         = backupUseCase;
+    this.loginGoogleUseCase    = loginGoogleUseCase;
   }
 
   register = async (req, res) => {
@@ -34,6 +35,17 @@ class UserController {
   login = async (req, res) => {
     try {
       const result = await this.loginUseCase.execute(req.body);
+      req.uid = result.user.uid; // para que el log quede atribuido al usuario
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+    }
+  };
+
+  // Inicio de sesión / registro con Google (recibe el ID token de Google)
+  loginGoogle = async (req, res) => {
+    try {
+      const result = await this.loginGoogleUseCase.execute(req.body || {});
       req.uid = result.user.uid; // para que el log quede atribuido al usuario
       return res.json({ ok: true, ...result });
     } catch (error) {
