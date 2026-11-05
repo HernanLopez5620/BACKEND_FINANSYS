@@ -201,6 +201,12 @@ const createGastoRouter = (gastoController) => {
    *         schema:
    *           type: integer
    *         example: 2026
+   *       - in: query
+   *         name: locale
+   *         description: Idioma del reporte (es o en). Sin valor, español.
+   *         schema:
+   *           type: string
+   *           enum: [es, en]
    *     responses:
    *       200:
    *         description: Archivo (PDF o XLSX)

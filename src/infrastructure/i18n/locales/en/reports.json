@@ -1,0 +1,58 @@
+{
+  "file": { "prefix": "report" },
+  "title": "Financial report",
+  "titleOf": "Financial report · {{mes}} {{anio}}",
+  "excelTitle": "FinanSys · Report for {{periodo}}",
+  "types": { "gasto": "Expense", "ingreso": "Income", "ahorro": "Savings" },
+  "summary": {
+    "income": "Income",
+    "expenses": "Expenses",
+    "savings": "Savings",
+    "balance": "Balance"
+  },
+  "sections": {
+    "byCategory": "Expenses by category",
+    "comparison": "Comparison of the last 6 months",
+    "movements": "Transactions of the month ({{count}})"
+  },
+  "empty": {
+    "noExpenses": "No expenses recorded this month.",
+    "noComparison": "No data in the last 6 months.",
+    "noMovements": "There are no transactions this month."
+  },
+  "columns": {
+    "month": "Month",
+    "income": "Income",
+    "expenses": "Expenses",
+    "balance": "Balance",
+    "date": "Date",
+    "type": "Type",
+    "category": "Category",
+    "description": "Description",
+    "amount": "Amount"
+  },
+  "truncated": "Showing the first {{limit}} transactions of the month.",
+  "footer": {
+    "generated": "FinanSys · Generated on {{fecha}}",
+    "page": "Page {{n}} of {{total}}"
+  },
+  "excel": {
+    "sheetSummary": "Summary",
+    "sheetMovements": "Transactions",
+    "sheetByCategory": "By category",
+    "sheetComparison": "6-month comparison",
+    "user": "User",
+    "generated": "Generated",
+    "concept": "Item",
+    "amount": "Amount",
+    "balanceFormula": "Balance (income − expenses)",
+    "totalExpenses": "Total expenses",
+    "totalIncome": "Total income",
+    "categoryName": "Category",
+    "totalSpent": "Total spent",
+    "percentOfExpenses": "% of expenses",
+    "total": "Total",
+    "noExpensesMonth": "No expenses recorded this month",
+    "noComparison": "No data in the last 6 months"
+  }
+}

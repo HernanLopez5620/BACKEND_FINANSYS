@@ -4,6 +4,8 @@
 
 const PDFDocument = require('pdfkit');
 const ReporteExporterPort = require('../../../../domain/ports/reporte-exporter.port');
+const { getT } = require('../../../i18n/i18n');
+const { fechaDia, fechaHora, pesos } = require('../../../i18n/formato');
 
 const VERDE   = '#1F5C2E';
 const GRIS    = '#666666';
@@ -16,34 +18,23 @@ const C_AHO   = '#1565C0';
 const M  = 40;                 // margen
 const AN = 595.28 - M * 2;     // ancho útil (A4)
 
-const TIPOS = { gasto: 'Gasto', ingreso: 'Ingreso', ahorro: 'Ahorro' };
 const COLOR_TIPO = { gasto: C_GAS, ingreso: C_ING, ahorro: C_AHO };
 
-// $ 1.234.567 (pesos colombianos, sin decimales)
-const peso = (n) => {
-  const v = Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return `${n < 0 ? '-' : ''}$ ${v}`;
-};
-const dd = (n) => String(n).padStart(2, '0');
-// Las fechas de movimientos llegan normalizadas a medianoche UTC (ver el caso de uso)
-const fecha = (d) => {
-  const f = new Date(d);
-  return `${dd(f.getUTCDate())}/${dd(f.getUTCMonth() + 1)}/${f.getUTCFullYear()}`;
-};
-// Fecha y hora de generación, en la hora local del servidor
-const fechaHora = (d) =>
-  `${dd(d.getDate())}/${dd(d.getMonth() + 1)}/${d.getFullYear()} ${dd(d.getHours())}:${dd(d.getMinutes())}`;
 const colorHex = (c) => (/^#[0-9a-fA-F]{6}$/.test(c || '') ? c : VERDE);
 
 class PdfExporter extends ReporteExporterPort {
   generar(r) {
     return new Promise((resolve, reject) => {
+      const loc = r.locale || 'es';
+      const t = getT(loc);
+      const peso = (n) => pesos(n, loc);
+
       const doc = new PDFDocument({
         size: 'A4',
         margin: M,
         bufferPages: true,
         info: {
-          Title:  `Reporte financiero ${r.periodo.nombreMes} ${r.periodo.anio}`,
+          Title:  `${t('title')} ${r.periodo.nombreMes} ${r.periodo.anio}`,
           Author: 'FinanSys',
         },
       });
@@ -68,7 +59,7 @@ class PdfExporter extends ReporteExporterPort {
       doc.rect(0, 0, doc.page.width, 92).fill(VERDE);
       doc.font('Helvetica-Bold').fontSize(24).fillColor('#FFFFFF').text('FinanSys', M, 24);
       doc.font('Helvetica').fontSize(12).fillColor('#E8F5E9')
-         .text(`Reporte financiero · ${r.periodo.nombreMes} ${r.periodo.anio}`, M, 54);
+         .text(t('titleOf', { mes: r.periodo.nombreMes, anio: r.periodo.anio }), M, 54);
       doc.font('Helvetica-Bold').fontSize(10).fillColor('#FFFFFF')
          .text(r.usuario.nombre, M, 28, { width: AN, align: 'right', lineBreak: false, ellipsis: true });
       doc.font('Helvetica').fontSize(9).fillColor('#E8F5E9')
@@ -77,10 +68,10 @@ class PdfExporter extends ReporteExporterPort {
 
       // ── Resumen (4 tarjetas) ──
       const tarjetas = [
-        ['Ingresos', r.resumen.ingresos, C_ING],
-        ['Gastos',   r.resumen.gastos,   C_GAS],
-        ['Ahorro',   r.resumen.ahorro,   C_AHO],
-        ['Balance',  r.resumen.balance,  r.resumen.balance >= 0 ? C_ING : C_GAS],
+        [t('summary.income'), r.resumen.ingresos, C_ING],
+        [t('summary.expenses'), r.resumen.gastos, C_GAS],
+        [t('summary.savings'), r.resumen.ahorro, C_AHO],
+        [t('summary.balance'), r.resumen.balance,  r.resumen.balance >= 0 ? C_ING : C_GAS],
       ];
       const gap = 10;
       const w = (AN - gap * 3) / 4;
@@ -95,9 +86,9 @@ class PdfExporter extends ReporteExporterPort {
       doc.y = y0 + 58;
 
       // ── Gastos por categoría ──
-      seccion('Gastos por categoría');
+      seccion(t('sections.byCategory'));
       if (r.categorias.length === 0) {
-        doc.font('Helvetica').fontSize(10).fillColor(GRIS).text('Sin gastos registrados este mes.', M, doc.y);
+        doc.font('Helvetica').fontSize(10).fillColor(GRIS).text(t('empty.noExpenses'), M, doc.y);
       } else {
         const maxPct = Math.max(...r.categorias.map((c) => c.porcentaje));
         r.categorias.forEach((c) => {
@@ -117,15 +108,15 @@ class PdfExporter extends ReporteExporterPort {
       }
 
       // ── Comparación 6 meses ──
-      seccion('Comparación de los últimos 6 meses');
+      seccion(t('sections.comparison'));
       if (r.comparacion.length === 0) {
-        doc.font('Helvetica').fontSize(10).fillColor(GRIS).text('Sin datos en los últimos 6 meses.', M, doc.y);
+        doc.font('Helvetica').fontSize(10).fillColor(GRIS).text(t('empty.noComparison'), M, doc.y);
       } else {
         const cols = [
-          { t: 'Mes',      x: M,       w: 170, a: 'left'  },
-          { t: 'Ingresos', x: M + 170, w: 115, a: 'right' },
-          { t: 'Gastos',   x: M + 285, w: 115, a: 'right' },
-          { t: 'Balance',  x: M + 400, w: AN - 400, a: 'right' },
+          { t: t('columns.month'), x: M,       w: 170, a: 'left'  },
+          { t: t('columns.income'), x: M + 170, w: 115, a: 'right' },
+          { t: t('columns.expenses'), x: M + 285, w: 115, a: 'right' },
+          { t: t('columns.balance'), x: M + 400, w: AN - 400, a: 'right' },
         ];
         const yh = doc.y;
         doc.rect(M, yh, AN, 20).fill(VERDE);
@@ -145,16 +136,16 @@ class PdfExporter extends ReporteExporterPort {
       }
 
       // ── Movimientos ──
-      seccion(`Movimientos del mes (${r.movimientos.length})`);
+      seccion(t('sections.movements', { count: r.movimientos.length }));
       if (r.movimientos.length === 0) {
-        doc.font('Helvetica').fontSize(10).fillColor(GRIS).text('No hay movimientos en este mes.', M, doc.y);
+        doc.font('Helvetica').fontSize(10).fillColor(GRIS).text(t('empty.noMovements'), M, doc.y);
       } else {
         const cols = [
-          { t: 'Fecha',       x: M,       w: 62,  a: 'left'  },
-          { t: 'Tipo',        x: M + 62,  w: 55,  a: 'left'  },
-          { t: 'Categoría',   x: M + 117, w: 115, a: 'left'  },
-          { t: 'Descripción', x: M + 232, w: 175, a: 'left'  },
-          { t: 'Monto',       x: M + 407, w: AN - 407, a: 'right' },
+          { t: t('columns.date'), x: M,       w: 62,  a: 'left'  },
+          { t: t('columns.type'), x: M + 62,  w: 55,  a: 'left'  },
+          { t: t('columns.category'), x: M + 117, w: 115, a: 'left'  },
+          { t: t('columns.description'), x: M + 232, w: 175, a: 'left'  },
+          { t: t('columns.amount'), x: M + 407, w: AN - 407, a: 'right' },
         ];
         const encabezado = () => {
           const yh = doc.y;
@@ -169,7 +160,7 @@ class PdfExporter extends ReporteExporterPort {
           const y = doc.y;
           if (i % 2 === 0) doc.rect(M, y, AN, 18).fill(ZEBRA);
           const signo = m.tipo === 'gasto' ? '-' : m.tipo === 'ingreso' ? '+' : '';
-          const vals = [fecha(m.fecha), TIPOS[m.tipo] || m.tipo, m.categoria || '', m.descripcion, `${signo}${peso(m.monto)}`];
+          const vals = [fechaDia(m.fecha, loc), t(`types.${m.tipo}`, { defaultValue: m.tipo }), m.categoria || '', m.descripcion, `${signo}${peso(m.monto)}`];
           cols.forEach((c, k) => {
             const color = k === 1 || k === 4 ? (COLOR_TIPO[m.tipo] || '#1A1A1A') : '#1A1A1A';
             doc.font(k === 4 ? 'Helvetica-Bold' : 'Helvetica').fontSize(8.5).fillColor(color)
@@ -179,7 +170,7 @@ class PdfExporter extends ReporteExporterPort {
         });
         if (r.truncado) {
           doc.moveDown(0.5).font('Helvetica-Oblique').fontSize(8).fillColor(GRIS)
-             .text('Se muestran los primeros 5.000 movimientos del mes.', M, doc.y);
+             .text(t('truncated', { limit: loc === 'en' ? '5,000' : '5.000' }), M, doc.y);
         }
       }
 
@@ -192,8 +183,8 @@ class PdfExporter extends ReporteExporterPort {
         const y = doc.page.height - 32;
         doc.moveTo(M, y - 6).lineTo(M + AN, y - 6).lineWidth(0.5).strokeColor(LINEA).stroke();
         doc.font('Helvetica').fontSize(8).fillColor(GRIS)
-           .text(`FinanSys · Generado el ${fechaHora(r.generadoEn)}`, M, y, { width: AN / 2, align: 'left', lineBreak: false });
-        doc.text(`Página ${i - rango.start + 1} de ${rango.count}`, M + AN / 2, y, { width: AN / 2, align: 'right', lineBreak: false });
+           .text(t('footer.generated', { fecha: fechaHora(r.generadoEn, loc) }), M, y, { width: AN / 2, align: 'left', lineBreak: false });
+        doc.text(t('footer.page', { n: i - rango.start + 1, total: rango.count }), M + AN / 2, y, { width: AN / 2, align: 'right', lineBreak: false });
         doc.page.margins.bottom = margenInf;
       }
 

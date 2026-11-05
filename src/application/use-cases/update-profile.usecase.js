@@ -1,4 +1,5 @@
 // application/use-cases/update-profile.usecase.js
+const { AppError } = require('../../shared/app-error');
 class UpdateProfileUseCase {
   constructor(userRepository) {
     this.userRepository = userRepository;
@@ -6,15 +7,11 @@ class UpdateProfileUseCase {
 
   async execute(uid, { nombre, username, password }) {
     if (!nombre && !username && !password) {
-      const error = new Error('Debes enviar al menos un campo para actualizar');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_NOTHING_TO_UPDATE');
     }
     const user = await this.userRepository.updateProfile(uid, { nombre, username, password });
     if (!user) {
-      const error = new Error('Usuario no encontrado');
-      error.statusCode = 404;
-      throw error;
+      throw new AppError('AUTH_USER_NOT_FOUND');
     }
     return user;
   }

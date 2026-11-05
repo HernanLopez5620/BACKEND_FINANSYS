@@ -1,5 +1,6 @@
 // application/use-cases/login.usecase.js
 // Caso de uso: autenticar un usuario existente.
+const { AppError } = require('../../shared/app-error');
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
@@ -12,9 +13,7 @@ class LoginUseCase {
 
   async execute({ email, password }) {
     if (!email || !password) {
-      const error = new Error('Faltan datos de email o password');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_MISSING_FIELDS', { fields: 'email, password' });
     }
 
     // Busca por email o username
@@ -23,16 +22,12 @@ class LoginUseCase {
       : await this.userRepository.findByUsername(email);
 
     if (!user) {
-      const error = new Error('Usuario no encontrado');
-      error.statusCode = 404;
-      throw error;
+      throw new AppError('AUTH_USER_NOT_FOUND');
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      const error = new Error('Contraseña incorrecta');
-      error.statusCode = 401;
-      throw error;
+      throw new AppError('AUTH_WRONG_PASSWORD');
     }
 
     // Sesión única: este login invalida cualquier sesión anterior de la cuenta

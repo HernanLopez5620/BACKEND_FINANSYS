@@ -1,4 +1,5 @@
 // application/use-cases/profile.usecase.js
+const { AppError } = require('../../shared/app-error');
 class ProfileUseCase {
   constructor(userRepository) {
     this.userRepository = userRepository;
@@ -9,9 +10,7 @@ class ProfileUseCase {
   const user = await this.userRepository.findByEmail(email);
   console.log('[PROFILE] Usuario encontrado:', user);
   if (!user) {
-    const error = new Error('Usuario no encontrado');
-    error.statusCode = 404;
-    throw error;
+    throw new AppError('AUTH_USER_NOT_FOUND');
   }
   return user.toSafeObject();
   }

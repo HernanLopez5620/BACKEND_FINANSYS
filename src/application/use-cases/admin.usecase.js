@@ -1,5 +1,6 @@
 // application/use-cases/admin.usecase.js
 // Casos de uso del panel de administrador (solo lectura).
+const { AppError } = require('../../shared/app-error');
 
 class ResumenAdminUseCase {
   constructor(adminRepository) { this.adminRepository = adminRepository; }
@@ -23,9 +24,7 @@ class ListarLogsAdminUseCase {
 
     const uidNum = uid !== undefined && uid !== '' ? parseInt(uid, 10) : null;
     if (uid !== undefined && uid !== '' && Number.isNaN(uidNum)) {
-      const error = new Error('uid inválido');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_INVALID_UID');
     }
 
     return this.adminRepository.listarLogs({

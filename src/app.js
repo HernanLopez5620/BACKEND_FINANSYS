@@ -1,4 +1,5 @@
 // src/app.js
+const { sendError, sendCode } = require('./shared/app-error');
 require('dotenv').config();
 const express              = require('express');
 const cors                 = require('cors');
@@ -30,10 +31,10 @@ app.use('/api/v1/divisas',             exchangeRateRoutes);
 app.use('/api/v1/compras-extranjeras', compraExtranjeraRoutes); // ← nuevo
 
 app.get('/health', (req, res) => res.json({ ok: true, servicio: 'finansys-api' }));
-app.use((req, res) => res.status(404).json({ ok: false, msg: 'Ruta no encontrada' }));
+app.use((req, res) => sendCode(res, 'NOT_FOUND_ROUTE'));
 app.use((err, req, res, next) => {
   console.error('[APP] Error:', err);
-  res.status(500).json({ ok: false, msg: 'Error interno del servidor' });
+  sendError(res, err);
 });
 
 module.exports = app;

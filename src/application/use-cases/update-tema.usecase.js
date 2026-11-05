@@ -1,4 +1,5 @@
 // application/use-cases/update-tema.usecase.js
+const { AppError } = require('../../shared/app-error');
 class UpdateTemaUseCase {
   constructor(userRepository) {
     this.userRepository = userRepository;
@@ -7,9 +8,7 @@ class UpdateTemaUseCase {
   async execute(uid, tema) {
     const temasValidos = ['claro', 'oscuro', 'operagx'];
     if (!temasValidos.includes(tema)) {
-      const error = new Error('Tema inválido');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_INVALID_THEME');
     }
     return await this.userRepository.updateTema(uid, tema);
   }

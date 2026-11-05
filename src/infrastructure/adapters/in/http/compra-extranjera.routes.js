@@ -1,4 +1,5 @@
 // infrastructure/adapters/in/http/compra-extranjera.routes.js
+const { sendError } = require('../../../../shared/app-error');
 const { Router }      = require('express');
 const { verifyToken } = require('./jwt.middleware');
 const exchangeService = require('../../out/external/exchange-rate.service');
@@ -19,7 +20,7 @@ router.get('/', async (req, res) => {
     const data = await listarUseCase.execute(req.uid);
     res.json({ ok: true, data });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: e.message });
+    sendError(res, e);
   }
 });
 
@@ -29,7 +30,7 @@ router.post('/', async (req, res) => {
     const data = await guardarUseCase.execute(req.uid, req.body);
     res.status(201).json({ ok: true, data });
   } catch (e) {
-    res.status(e.statusCode || 500).json({ ok: false, msg: e.message });
+    sendError(res, e);
   }
 });
 
@@ -39,9 +40,8 @@ router.delete('/:id', async (req, res) => {
     await eliminarUseCase.execute(req.params.id, req.uid);
     res.json({ ok: true, msg: 'Compra eliminada' });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: e.message });
+    sendError(res, e);
   }
 });
 
 module.exports = router;
-

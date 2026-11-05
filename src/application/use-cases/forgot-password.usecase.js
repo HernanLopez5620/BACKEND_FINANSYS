@@ -1,4 +1,5 @@
 // application/use-cases/forgot-password.usecase.js
+const { AppError } = require('../../shared/app-error');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../../infrastructure/adapters/out/postgres/connection.database');
 const emailService = require('../../infrastructure/adapters/out/external/email.service');
@@ -10,9 +11,7 @@ class ForgotPasswordUseCase {
 
   async execute({ email }) {
     if (!email) {
-      const error = new Error('El email es requerido');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_MISSING_FIELDS', { fields: 'email' });
     }
 
     // Buscar usuario — si no existe respondemos igual por seguridad

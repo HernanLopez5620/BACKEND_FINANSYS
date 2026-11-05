@@ -1,8 +1,11 @@
 // infrastructure/adapters/in/http/user.controller.js
 // Adaptador de ENTRADA — traduce HTTP a casos de uso.
 // Solo maneja req/res. Toda la lógica está en los casos de uso.
+const { sendError } = require('../../../../shared/app-error');
 
 // infrastructure/adapters/in/http/user.controller.js
+const { contentDisposition } = require('./content-disposition');
+
 class UserController {
   constructor({ registerUseCase, loginUseCase, profileUseCase, getUsersUseCase,
                 updateProfileUseCase, checkUsernameUseCase,
@@ -28,7 +31,7 @@ class UserController {
       req.uid = result.user.uid; // para que el log quede atribuido al usuario
       return res.status(201).json({ ok: true, ...result });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -38,7 +41,7 @@ class UserController {
       req.uid = result.user.uid; // para que el log quede atribuido al usuario
       return res.json({ ok: true, ...result });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -49,21 +52,21 @@ class UserController {
       req.uid = result.user.uid; // para que el log quede atribuido al usuario
       return res.json({ ok: true, ...result });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
   // Descarga la copia de seguridad (JSON) de los datos del usuario autenticado
   backup = async (req, res) => {
     try {
-      const { buffer, mime, nombreArchivo } = await this.backupUseCase.execute({ userId: req.uid });
+      const { buffer, mime, nombreArchivo } = await this.backupUseCase.execute({ userId: req.uid, locale: req.query.locale });
       res.setHeader('Content-Type', mime);
-      res.setHeader('Content-Disposition', `attachment; filename="${nombreArchivo}"`);
+      res.setHeader('Content-Disposition', contentDisposition(nombreArchivo));
       res.setHeader('Content-Length', buffer.length);
       res.setHeader('Cache-Control', 'no-store');
       return res.send(buffer);
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -72,7 +75,7 @@ class UserController {
       const user = await this.profileUseCase.execute(req.email);
       return res.json({ ok: true, user });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -82,7 +85,7 @@ class UserController {
       return res.json({ ok: true, user });
     } catch (error) {
       console.error('[UPDATE PROFILE] Error:', error.message);
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -91,12 +94,12 @@ class UserController {
       const { username } = req.params;
       const regex = /^[a-zA-Z0-9_]{3,20}$/;
       if (!regex.test(username)) {
-        return res.json({ ok: true, disponible: false, msg: 'Solo letras, números y _ (3-20 caracteres)' });
+        return res.json({ ok: true, disponible: false, code: 'VALIDATION_USERNAME_FORMAT', msg: 'Solo letras, números y _ (3-20 caracteres)' });
       }
       const existe = await this.checkUsernameUseCase.execute(username);
-      return res.json({ ok: true, disponible: !existe, msg: !existe ? 'Usuario disponible' : 'Usuario ya está en uso' });
+      return res.json({ ok: true, disponible: !existe, code: !existe ? 'USERNAME_AVAILABLE' : 'USERNAME_TAKEN', msg: !existe ? 'Usuario disponible' : 'Usuario ya está en uso' });
     } catch (error) {
-      return res.status(500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -105,7 +108,7 @@ class UserController {
       const result = await this.forgotPasswordUseCase.execute(req.body);
       return res.json({ ok: true, ...result });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -114,7 +117,7 @@ class UserController {
       const result = await this.resetPasswordUseCase.execute(req.body);
       return res.json({ ok: true, ...result });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -124,7 +127,7 @@ class UserController {
       const user = await this.updateTemaUseCase.execute(req.uid, tema);
       return res.json({ ok: true, user });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -134,7 +137,7 @@ class UserController {
       await this.logoutUseCase.execute(req.uid, req.sid);
       return res.json({ ok: true, msg: 'Sesión cerrada' });
     } catch (error) {
-      return res.status(error.statusCode || 500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 
@@ -146,7 +149,7 @@ class UserController {
       const users = await this.getUsersUseCase.execute();
       return res.json({ ok: true, users });
     } catch (error) {
-      return res.status(500).json({ ok: false, msg: error.message });
+      return sendError(res, error);
     }
   };
 }

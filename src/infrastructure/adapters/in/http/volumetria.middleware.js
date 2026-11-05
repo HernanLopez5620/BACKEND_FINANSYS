@@ -1,5 +1,6 @@
 // infrastructure/adapters/in/http/volumetria.middleware.js
 // Factor 3 — Registra y controla el número de requests por usuario por día
+const { sendCode } = require('../../../../shared/app-error');
 
 const db = require('../../out/postgres/connection.database');
 
@@ -21,10 +22,7 @@ const volumetriaMiddleware = (servicio) => async (req, res, next) => {
     const total = rows[0]?.total_requests || 0;
 
     if (total >= LIMITE_DIARIO) {
-      return res.status(429).json({
-        ok: false,
-        msg: `Límite diario alcanzado (${LIMITE_DIARIO} requests). Intenta mañana.`,
-      });
+      return sendCode(res, 'RATE_LIMIT_DAILY', { limit: LIMITE_DIARIO });
     }
 
     // Interceptar respuesta para registrar resultado

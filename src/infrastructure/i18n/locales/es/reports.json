@@ -1,0 +1,58 @@
+{
+  "file": { "prefix": "reporte" },
+  "title": "Reporte financiero",
+  "titleOf": "Reporte financiero · {{mes}} {{anio}}",
+  "excelTitle": "FinanSys · Reporte de {{periodo}}",
+  "types": { "gasto": "Gasto", "ingreso": "Ingreso", "ahorro": "Ahorro" },
+  "summary": {
+    "income": "Ingresos",
+    "expenses": "Gastos",
+    "savings": "Ahorro",
+    "balance": "Balance"
+  },
+  "sections": {
+    "byCategory": "Gastos por categoría",
+    "comparison": "Comparación de los últimos 6 meses",
+    "movements": "Movimientos del mes ({{count}})"
+  },
+  "empty": {
+    "noExpenses": "Sin gastos registrados este mes.",
+    "noComparison": "Sin datos en los últimos 6 meses.",
+    "noMovements": "No hay movimientos en este mes."
+  },
+  "columns": {
+    "month": "Mes",
+    "income": "Ingresos",
+    "expenses": "Gastos",
+    "balance": "Balance",
+    "date": "Fecha",
+    "type": "Tipo",
+    "category": "Categoría",
+    "description": "Descripción",
+    "amount": "Monto"
+  },
+  "truncated": "Se muestran los primeros {{limit}} movimientos del mes.",
+  "footer": {
+    "generated": "FinanSys · Generado el {{fecha}}",
+    "page": "Página {{n}} de {{total}}"
+  },
+  "excel": {
+    "sheetSummary": "Resumen",
+    "sheetMovements": "Movimientos",
+    "sheetByCategory": "Por categoría",
+    "sheetComparison": "Comparación 6 meses",
+    "user": "Usuario",
+    "generated": "Generado",
+    "concept": "Concepto",
+    "amount": "Monto",
+    "balanceFormula": "Balance (ingresos − gastos)",
+    "totalExpenses": "Total de gastos",
+    "totalIncome": "Total de ingresos",
+    "categoryName": "Categoría",
+    "totalSpent": "Gasto total",
+    "percentOfExpenses": "% del gasto",
+    "total": "Total",
+    "noExpensesMonth": "Sin gastos registrados este mes",
+    "noComparison": "Sin datos en los últimos 6 meses"
+  }
+}

@@ -4,7 +4,7 @@ const {
   ListarGastosUseCase,
   EliminarGastoUseCase,
   ResumenMesUseCase,
-} = require('../application/use-cases/gastos/gastos.usecase');
+} = require('../application/use-cases/gastos.usecase');
 
 const mockGastoRepository = {
   create:     jest.fn(),
@@ -25,7 +25,7 @@ describe('CrearGastoUseCase', () => {
   test('debe lanzar error 400 si faltan monto o fecha', async () => {
     await expect(
       crearGasto.execute({ userId: 1, monto: null, fecha: null })
-    ).rejects.toMatchObject({ statusCode: 400 });
+    ).rejects.toMatchObject({ statusCode: 400, code: "VALIDATION_MISSING_FIELDS" });
   });
 
   test('debe asignar categoria_id 6 si tipo es ingreso y no hay categoria', async () => {
@@ -81,7 +81,7 @@ describe('EliminarGastoUseCase', () => {
 
     await expect(
       eliminar.execute(99, 1)
-    ).rejects.toMatchObject({ statusCode: 404 });
+    ).rejects.toMatchObject({ statusCode: 404, code: "NOT_FOUND_EXPENSE" });
   });
 
   test('debe eliminar el gasto si existe', async () => {

@@ -1,4 +1,5 @@
 // application/use-cases/reset-password.usecase.js
+const { AppError } = require('../../shared/app-error');
 const bcrypt = require('bcryptjs');
 const db = require('../../infrastructure/adapters/out/postgres/connection.database');
 
@@ -9,15 +10,11 @@ class ResetPasswordUseCase {
 
   async execute({ token, password }) {
     if (!token || !password) {
-      const error = new Error('Token y contraseña son requeridos');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_MISSING_FIELDS', { fields: 'token, password' });
     }
 
     if (password.length < 6) {
-      const error = new Error('La contraseña debe tener mínimo 6 caracteres');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_PASSWORD_MIN', { min: 6 });
     }
 
     // Buscar token válido
@@ -28,9 +25,7 @@ class ResetPasswordUseCase {
     );
 
     if (!result.rows[0]) {
-      const error = new Error('El enlace es inválido o ha expirado');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('AUTH_RESET_LINK_INVALID');
     }
 
     const resetToken = result.rows[0];

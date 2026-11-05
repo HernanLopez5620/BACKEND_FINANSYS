@@ -1,6 +1,7 @@
 // infrastructure/adapters/out/postgres/user.pg.repository.js
 // Adaptador de SALIDA — implementa UserRepositoryPort usando PostgreSQL.
 // Si mañana cambiamos a MySQL, solo tocamos este archivo.
+const { AppError } = require('../../../../shared/app-error');
 
 const UserRepositoryPort = require('../../../../domain/ports/user.repository.port');
 const User               = require('../../../../domain/entities/user.entity');
@@ -59,9 +60,7 @@ class UserPgRepository extends UserRepositoryPort {
       // Validar formato
       const regex = /^[a-zA-Z0-9_]{3,20}$/;
       if (!regex.test(username)) {
-        const error = new Error('Username inválido: solo letras, números y _ (3-20 caracteres)');
-        error.statusCode = 400;
-        throw error;
+        throw new AppError('VALIDATION_USERNAME_FORMAT');
       }
       fields.push(`username = $${i++}`);
       values.push(username);

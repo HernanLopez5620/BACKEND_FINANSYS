@@ -2,6 +2,7 @@
 // Adaptador de SALIDA: valida el ID token con las claves públicas de Google.
 // Comprueba firma, vencimiento y que el token fue emitido PARA ESTA aplicación
 // (audience = GOOGLE_CLIENT_ID). No necesita ningún "secreto" de Google.
+const { AppError } = require('../../../../shared/app-error');
 
 const { OAuth2Client } = require('google-auth-library');
 const GoogleVerifierPort = require('../../../../domain/ports/google-verifier.port');
@@ -15,9 +16,7 @@ class GoogleVerifierService extends GoogleVerifierPort {
 
   async verificar(idToken) {
     if (!this.client) {
-      const e = new Error('Inicio con Google no configurado en el servidor (falta GOOGLE_CLIENT_ID)');
-      e.statusCode = 503;
-      throw e;
+      throw new AppError('AUTH_GOOGLE_NOT_CONFIGURED');
     }
     try {
       const ticket = await this.client.verifyIdToken({ idToken, audience: this.clientId });
@@ -29,9 +28,7 @@ class GoogleVerifierService extends GoogleVerifierPort {
         sub: p.sub,
       };
     } catch (_) {
-      const e = new Error('Token de Google inválido o vencido');
-      e.statusCode = 401;
-      throw e;
+      throw new AppError('AUTH_GOOGLE_TOKEN_INVALID');
     }
   }
 }

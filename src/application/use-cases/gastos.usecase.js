@@ -1,14 +1,13 @@
 // application/use-cases/gastos/gastos.usecase.js
 // Todos los casos de uso de gastos en un solo archivo
+const { AppError } = require('../../shared/app-error');
 
 class CrearGastoUseCase {
   constructor(gastoRepository) { this.gastoRepository = gastoRepository; }
 
   async execute({ userId, categoria_id, monto, descripcion, fecha, tipo = 'gasto' }) {
     if (!categoria_id || !monto || !fecha) {
-      const error = new Error('categoria_id, monto y fecha son requeridos');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_MISSING_FIELDS', { fields: 'categoria_id, monto, fecha' });
     }
     return await this.gastoRepository.create(userId, categoria_id, monto, descripcion, fecha, tipo);
   }
@@ -28,9 +27,7 @@ class EliminarGastoUseCase {
   async execute(id, userId) {
     const gasto = await this.gastoRepository.findById(id, userId);
     if (!gasto) {
-      const error = new Error('Gasto no encontrado');
-      error.statusCode = 404;
-      throw error;
+      throw new AppError('NOT_FOUND_EXPENSE');
     }
     return await this.gastoRepository.delete(id, userId);
   }
@@ -42,9 +39,7 @@ class ActualizarGastoUseCase {
   async execute(id, userId, campos) {
     const gasto = await this.gastoRepository.findById(id, userId);
     if (!gasto) {
-      const error = new Error('Gasto no encontrado');
-      error.statusCode = 404;
-      throw error;
+      throw new AppError('NOT_FOUND_EXPENSE');
     }
     return await this.gastoRepository.update(id, userId, campos);
   }

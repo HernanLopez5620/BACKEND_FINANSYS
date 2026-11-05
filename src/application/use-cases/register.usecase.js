@@ -1,6 +1,7 @@
 // application/use-cases/register.usecase.js
 // Caso de uso: registrar un nuevo usuario.
 // Solo conoce el puerto — no sabe nada de Express ni de pg.
+const { AppError } = require('../../shared/app-error');
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
@@ -14,33 +15,25 @@ class RegisterUseCase {
   async execute({ email, password, nombre, username }) {
     // 1. Validar datos
     if (!email || !password || !nombre || !username) {
-      const error = new Error('Faltan datos: email, password, nombre y username son requeridos');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_MISSING_FIELDS', { fields: 'email, password, nombre, username' });
     }
 
     // 2. Validar formato del username
     const regex = /^[a-zA-Z0-9_]{3,20}$/;
     if (!regex.test(username)) {
-      const error = new Error('Username inválido: solo letras, números y _ (3-20 caracteres)');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_USERNAME_FORMAT');
     }
 
     // 3. Verificar que el email no exista
     const existingEmail = await this.userRepository.findByEmail(email);
     if (existingEmail) {
-      const error = new Error('El correo ya está registrado');
-      error.statusCode = 409;
-      throw error;
+      throw new AppError('CONFLICT_EMAIL_TAKEN');
     }
 
     // 4. Verificar que el username no exista
     const existingUsername = await this.userRepository.findByUsername(username);
     if (existingUsername) {
-      const error = new Error('El username ya está en uso');
-      error.statusCode = 409;
-      throw error;
+      throw new AppError('CONFLICT_USERNAME_TAKEN');
     }
 
     // 5. Hashear contraseña

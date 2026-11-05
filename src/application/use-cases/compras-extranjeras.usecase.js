@@ -1,13 +1,12 @@
 // application/use-cases/compras-extranjeras.usecase.js
+const { AppError } = require('../../shared/app-error');
 class GuardarCompraUseCase {
   constructor(compraRepository) { this.compraRepository = compraRepository; }
 
   async execute(userId, datos) {
     const { nombre, monto_origen, moneda_origen, monto_cop, tasa } = datos;
     if (!nombre || !monto_origen || !moneda_origen || !monto_cop || !tasa) {
-      const error = new Error('Todos los campos son requeridos');
-      error.statusCode = 400;
-      throw error;
+      throw new AppError('VALIDATION_MISSING_FIELDS', { fields: 'nombre, monto_origen, moneda_origen, monto_cop, tasa' });
     }
     return await this.compraRepository.create(userId, datos);
   }
@@ -30,4 +29,3 @@ class EliminarCompraUseCase {
 }
 
 module.exports = { GuardarCompraUseCase, ListarComprasUseCase, EliminarCompraUseCase };
-

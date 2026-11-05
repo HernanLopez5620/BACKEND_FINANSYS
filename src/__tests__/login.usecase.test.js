@@ -22,7 +22,7 @@ describe('LoginUseCase', () => {
   test('debe lanzar error 400 si faltan email o password', async () => {
     await expect(
       loginUseCase.execute({ email: '', password: '' })
-    ).rejects.toMatchObject({ statusCode: 400 });
+    ).rejects.toMatchObject({ statusCode: 400, code: "VALIDATION_MISSING_FIELDS" });
   });
 
   test('debe lanzar error 404 si el usuario no existe', async () => {
@@ -30,7 +30,7 @@ describe('LoginUseCase', () => {
 
     await expect(
       loginUseCase.execute({ email: 'noexiste@gmail.com', password: '123456' })
-    ).rejects.toMatchObject({ statusCode: 404 });
+    ).rejects.toMatchObject({ statusCode: 404, code: "AUTH_USER_NOT_FOUND" });
   });
 
   test('debe lanzar error 401 si la contraseña es incorrecta', async () => {
@@ -41,7 +41,7 @@ describe('LoginUseCase', () => {
 
     await expect(
       loginUseCase.execute({ email: 'test@gmail.com', password: 'incorrecta' })
-    ).rejects.toMatchObject({ statusCode: 401 });
+    ).rejects.toMatchObject({ statusCode: 401, code: "AUTH_WRONG_PASSWORD" });
   });
 
   test('debe devolver token si las credenciales son correctas', async () => {

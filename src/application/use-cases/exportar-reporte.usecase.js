@@ -1,9 +1,10 @@
 // application/use-cases/exportar-reporte.usecase.js
 // Caso de uso: armar el reporte mensual de UN usuario y exportarlo a PDF o Excel.
 // Solo lee los datos del usuario autenticado (userId viene del token, nunca del cliente).
+const { AppError } = require('../../shared/app-error');
 
-const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
-               'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const { getT, normalizarLocale } = require('../../infrastructure/i18n/i18n');
+const { nombreMes } = require('../../infrastructure/i18n/formato');
 
 const FORMATOS = {
   pdf:  { mime: 'application/pdf' },
@@ -24,11 +25,6 @@ const soloDia = (f) => {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
 };
 
-const aError = (msg, status = 400) => {
-  const e = new Error(msg);
-  e.statusCode = status;
-  return e;
-};
 
 class ExportarReporteUseCase {
   // exporters: { pdf: <ReporteExporterPort>, xlsx: <ReporteExporterPort> }
@@ -38,15 +34,17 @@ class ExportarReporteUseCase {
     this.exporters       = exporters;
   }
 
-  async execute({ userId, formato, mes, anio }) {
+  async execute({ userId, formato, mes, anio, locale }) {
     const fmt = (formato || '').toString().toLowerCase();
-    if (!FORMATOS[fmt]) throw aError("Formato inválido: usa 'pdf' o 'xlsx'");
+    if (!FORMATOS[fmt]) throw new AppError('VALIDATION_INVALID_FORMAT');
 
+    const loc = normalizarLocale(locale);   // 'es' | 'en' (sin valor → es)
+    const t   = getT(loc);
     const hoy = new Date();
     const m = mes  ? parseInt(mes, 10)  : hoy.getMonth() + 1;
     const a = anio ? parseInt(anio, 10) : hoy.getFullYear();
-    if (!(m >= 1 && m <= 12))       throw aError('Mes inválido (1 a 12)');
-    if (!(a >= 2000 && a <= 2100))  throw aError('Año inválido');
+    if (!(m >= 1 && m <= 12))       throw new AppError('VALIDATION_INVALID_MONTH');
+    if (!(a >= 2000 && a <= 2100))  throw new AppError('VALIDATION_INVALID_YEAR');
 
     const [user, movs, filasResumen, cats, comp] = await Promise.all([
       this.userRepository.findById(userId),
@@ -56,7 +54,7 @@ class ExportarReporteUseCase {
       this.gastoRepository.comparacionMensual(userId),
     ]);
 
-    if (!user) throw aError('Usuario no encontrado', 404);
+    if (!user) throw new AppError('AUTH_USER_NOT_FOUND');
 
     // Mismo cálculo que ResumenMesUseCase (balance = ingresos - gastos)
     const resumen = { ingresos: 0, gastos: 0, ahorro: 0 };
@@ -82,7 +80,7 @@ class ExportarReporteUseCase {
       const gastos   = parseFloat(c.gastos);
       return {
         anio: aa, mes: mm,
-        etiqueta: `${MESES[mm - 1]} ${aa}`,
+        etiqueta: `${nombreMes(mm, loc)} ${aa}`,
         ingresos, gastos, balance: ingresos - gastos,
       };
     });
@@ -97,14 +95,15 @@ class ExportarReporteUseCase {
 
     const reporte = {
       usuario:   { nombre: user.nombre, email: user.email },
-      periodo:   { mes: m, anio: a, nombreMes: MESES[m - 1] },
+      locale: loc,
+      periodo:   { mes: m, anio: a, nombreMes: nombreMes(m, loc) },
       generadoEn: new Date(),
       resumen, categorias, comparacion, movimientos,
       truncado: movs.length >= LIMITE_MOVIMIENTOS,
     };
 
     const buffer = await this.exporters[fmt].generar(reporte);
-    const nombreArchivo = `FinanSys_reporte_${a}-${String(m).padStart(2, '0')}.${fmt}`;
+    const nombreArchivo = `FinanSys_${t('file.prefix')}_${a}-${String(m).padStart(2, '0')}.${fmt}`;
 
     return { buffer, mime: FORMATOS[fmt].mime, nombreArchivo };
   }

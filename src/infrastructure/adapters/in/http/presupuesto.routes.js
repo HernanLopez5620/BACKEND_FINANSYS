@@ -1,4 +1,5 @@
 // infrastructure/adapters/in/http/presupuesto.routes.js
+const { sendCode, sendError } = require('../../../../shared/app-error');
 const { Router }      = require('express');
 const { verifyToken } = require('./jwt.middleware');
 const serviceToken    = require('./service-token.middleware');
@@ -31,7 +32,7 @@ router.get('/', async (req, res) => {
     );
     res.json({ ok: true, data: rows });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: e.message });
+    sendError(res, e);
   }
 });
 
@@ -40,7 +41,7 @@ router.post('/', async (req, res) => {
   try {
     const { categoria_id, mes, anio, monto_limite } = req.body;
     if (!categoria_id || !mes || !anio || !monto_limite) {
-      return res.status(400).json({ ok: false, msg: 'Todos los campos son requeridos' });
+      return sendCode(res, 'VALIDATION_MISSING_FIELDS', { fields: 'categoria_id, mes, anio, monto_limite' });
     }
     await db.query(
       `INSERT INTO presupuestos (user_id, categoria_id, mes, anio, monto_limite)
@@ -51,7 +52,7 @@ router.post('/', async (req, res) => {
     );
     res.status(201).json({ ok: true, msg: 'Presupuesto guardado' });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: e.message });
+    sendError(res, e);
   }
 });
 

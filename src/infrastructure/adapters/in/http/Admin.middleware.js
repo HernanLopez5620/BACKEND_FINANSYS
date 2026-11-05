@@ -2,10 +2,11 @@
 // Autorización: solo cuentas con rol 'admin'. Va SIEMPRE después de verifyToken,
 // que lee el rol de la base de datos en cada petición (no del token), así que
 // quitarle el rol a una cuenta surte efecto de inmediato.
+const { sendCode } = require('../../../../shared/app-error');
 
 const requireAdmin = (req, res, next) => {
   if (req.rol !== 'admin') {
-    return res.status(403).json({ ok: false, msg: 'Acceso solo para administradores' });
+    return sendCode(res, 'AUTH_FORBIDDEN_ADMIN_ONLY');
   }
   next();
 };

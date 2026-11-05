@@ -1,4 +1,5 @@
 // infrastructure/adapters/in/http/exchange-rate.routes.js
+const { sendCode } = require('../../../../shared/app-error');
 const { Router }      = require('express');
 const { verifyToken } = require('./jwt.middleware');
 const exchangeService = require('../../out/external/exchange-rate.service');
@@ -32,7 +33,7 @@ router.get('/usd-cop', async (req, res) => {
     const data = await exchangeService.getUsdToCop();
     res.json({ ok: true, data });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: 'Error consultando tasa de cambio' });
+    sendCode(res, 'EXTERNAL_RATE_FETCH_FAILED');
   }
 });
 
@@ -71,12 +72,12 @@ router.get('/convertir', async (req, res) => {
   try {
     const { monto, de, a } = req.query;
     if (!monto || !de || !a) {
-      return res.status(400).json({ ok: false, msg: 'monto, de y a son requeridos' });
+      return sendCode(res, 'VALIDATION_MISSING_FIELDS', { fields: 'monto, de, a' });
     }
     const data = await exchangeService.convertir(monto, de.toUpperCase(), a.toUpperCase());
     res.json({ ok: true, data });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: 'Error convirtiendo moneda' });
+    sendCode(res, 'EXTERNAL_CONVERT_FAILED');
   }
 });
 

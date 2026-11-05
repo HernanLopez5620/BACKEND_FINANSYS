@@ -24,7 +24,7 @@ describe('RegisterUseCase', () => {
   test('debe lanzar error 400 si faltan datos', async () => {
     await expect(
       registerUseCase.execute({ email: '', password: '', username: '' })
-    ).rejects.toMatchObject({ statusCode: 400 });
+    ).rejects.toMatchObject({ statusCode: 400, code: "VALIDATION_MISSING_FIELDS" });
   });
 
   test('debe lanzar error 409 si el usuario ya existe', async () => {
@@ -39,7 +39,7 @@ describe('RegisterUseCase', () => {
         nombre: 'Carlos',
         username: 'carlos',
       })
-    ).rejects.toMatchObject({ statusCode: 409 });
+    ).rejects.toMatchObject({ statusCode: 409, code: "CONFLICT_EMAIL_TAKEN" });
   });
 
   test('debe crear usuario y devolver token si los datos son válidos', async () => {

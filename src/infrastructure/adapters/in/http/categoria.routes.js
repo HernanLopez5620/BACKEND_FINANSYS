@@ -1,4 +1,5 @@
 // infrastructure/adapters/in/http/categoria.routes.js
+const { sendError, sendCode } = require('../../../../shared/app-error');
 const { Router }      = require('express');
 const { verifyToken } = require('./jwt.middleware');
 const serviceToken    = require('./service-token.middleware');
@@ -17,7 +18,7 @@ router.get('/', async (req, res) => {
     const data = await repo.findAll(req.uid);
     res.json({ ok: true, data });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: e.message });
+    sendError(res, e);
   }
 });
 
@@ -25,11 +26,11 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { nombre, icono, color, tipo } = req.body;
-    if (!nombre) return res.status(400).json({ ok: false, msg: 'nombre es requerido' });
+    if (!nombre) return sendCode(res, 'VALIDATION_MISSING_FIELDS', { fields: 'nombre' });
     const data = await repo.create(req.uid, nombre, icono, color, tipo);
     res.status(201).json({ ok: true, data });
   } catch (e) {
-    res.status(500).json({ ok: false, msg: e.message });
+    sendError(res, e);
   }
 });
 
