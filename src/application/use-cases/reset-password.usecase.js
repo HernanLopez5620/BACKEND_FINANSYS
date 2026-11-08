@@ -34,8 +34,9 @@ class ResetPasswordUseCase {
     const hashed = await bcrypt.hash(password, 10);
 
     // Actualizar contraseña del usuario
+    // Se cierra también cualquier sesión abierta (si alguien más tenía la cuenta, queda fuera)
     await db.query(
-      `UPDATE users SET password = $1 WHERE uid = $2`,
+      `UPDATE users SET password = $1, sesion_id = NULL WHERE uid = $2`,
       [hashed, resetToken.user_id]
     );
 

@@ -10,6 +10,7 @@ const latencyMiddleware    = require('./infrastructure/adapters/in/http/latency.
 const categoriaRoutes      = require('./infrastructure/adapters/in/http/categoria.routes');
 const presupuestoRoutes    = require('./infrastructure/adapters/in/http/presupuesto.routes');
 const exchangeRateRoutes   = require('./infrastructure/adapters/in/http/exchange-rate.routes');
+const gastosRecurrentesRoutes = require('./infrastructure/adapters/in/http/gastos-recurrentes.routes');
 const compraExtranjeraRoutes = require('./infrastructure/adapters/in/http/compra-extranjera.routes'); // ← nuevo
 
 const app = express();
@@ -28,7 +29,8 @@ app.use('/api/v1/admin',               adminRouter);
 app.use('/api/v1/categorias',          categoriaRoutes);
 app.use('/api/v1/presupuestos',        presupuestoRoutes);
 app.use('/api/v1/divisas',             exchangeRateRoutes);
-app.use('/api/v1/compras-extranjeras', compraExtranjeraRoutes); // ← nuevo
+app.use('/api/v1/compras-extranjeras', compraExtranjeraRoutes);
+app.use('/api/v1/gastos-recurrentes',  gastosRecurrentesRoutes);
 
 app.get('/health', (req, res) => res.json({ ok: true, servicio: 'finansys-api' }));
 app.use((req, res) => sendCode(res, 'NOT_FOUND_ROUTE'));

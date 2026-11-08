@@ -1,0 +1,13 @@
+{
+  "reset": {
+    "subject": "Recuperación de contraseña — FinanSys",
+    "tagline": "Tus finanzas bajo control",
+    "heading": "Recuperación de contraseña",
+    "intro": "Recibimos una solicitud para restablecer tu contraseña.",
+    "instructions": "Haz clic en el botón para crear una nueva contraseña. Este enlace expira en {{minutes}} minutos.",
+    "button": "Restablecer contraseña",
+    "linkFallback": "Si el botón no funciona, copia y pega este enlace en tu navegador:",
+    "ignore": "Si no solicitaste este cambio, ignora este mensaje. Tu contraseña no cambiará.",
+    "footer": "© {{year}} FinanSys — Todos los derechos reservados"
+  }
+}

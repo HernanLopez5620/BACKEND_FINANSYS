@@ -13,13 +13,14 @@ IDIOMAS.forEach((l) => {
   recursos[l] = {
     common:  require(`./locales/${l}/common.json`),
     reports: require(`./locales/${l}/reports.json`),
+    email:   require(`./locales/${l}/email.json`),
   };
 });
 
 const instancia = i18next.createInstance();
 instancia.init({
   resources: recursos,
-  ns: ['common', 'reports'],
+  ns: ['common', 'reports', 'email'],
   defaultNS: 'common',
   fallbackLng: ['en', 'es'],
   supportedLngs: IDIOMAS,
