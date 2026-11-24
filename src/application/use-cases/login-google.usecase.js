@@ -4,12 +4,20 @@
 //  - Solo se aceptan correos verificados por Google.
 //  - Si el correo ya existe, se entra a esa cuenta; si no, se crea una nueva.
 //  - Respeta la sesión única: igual que el login normal, invalida la sesión anterior.
+const { AppError } = require('../../shared/app-error');
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
 const crypto = require('crypto');
 
-const aError = (msg, status) => { const e = new Error(msg); e.statusCode = status; return e; };
+const fotoValida = (url) => {
+  if (typeof url !== 'string' || url.length > 500) return null;
+  try {
+    return new URL(url).protocol === 'https:' ? url : null;
+  } catch (_) {
+    return null;
+  }
+};
 
 class LoginGoogleUseCase {
   constructor({ userRepository, googleVerifier }) {
@@ -31,12 +39,12 @@ class LoginGoogleUseCase {
 
   async execute({ credential }) {
     if (!credential || typeof credential !== 'string') {
-      throw aError('Falta el token de Google', 400);
+      throw new AppError('AUTH_GOOGLE_TOKEN_MISSING');
     }
 
     const g = await this.googleVerifier.verificar(credential);
     if (!g.email || !g.emailVerified) {
-      throw aError('Tu correo de Google no está verificado', 401);
+      throw new AppError('AUTH_GOOGLE_EMAIL_UNVERIFIED');
     }
 
     let user = await this.userRepository.findByEmail(g.email);
@@ -52,7 +60,15 @@ class LoginGoogleUseCase {
       nuevo = true;
     }
 
-    if (user.activo === false) throw aError('Cuenta desactivada', 403);
+    if (user.activo === false) throw new AppError('AUTH_ACCOUNT_DISABLED');
+
+    // Foto de perfil de Google: solo se guarda una URL https de tamaño razonable,
+    // y solo si cambió (así no se escribe en la base en cada inicio de sesión).
+    const foto = fotoValida(g.foto);
+    if (foto && foto !== user.foto_url) {
+      await this.userRepository.setFoto(user.uid, foto);
+      user.foto_url = foto;
+    }
 
     // Sesión única
     const sid = crypto.randomUUID();
@@ -75,6 +91,7 @@ class LoginGoogleUseCase {
         username: user.username,
         tema:     user.tema || 'claro',
         rol:      user.rol  || 'usuario',
+        foto_url: user.foto_url || null,
       },
     };
   }

@@ -1,0 +1,13 @@
+{
+  "reset": {
+    "subject": "Recuperação de senha — FinanSys",
+    "tagline": "Suas finanças sob controle",
+    "heading": "Recuperação de senha",
+    "intro": "Recebemos uma solicitação para redefinir a sua senha.",
+    "instructions": "Clique no botão para criar uma nova senha. Este link expira em {{minutes}} minutos.",
+    "button": "Redefinir senha",
+    "linkFallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
+    "ignore": "Se você não solicitou esta alteração, ignore esta mensagem. Sua senha não será alterada.",
+    "footer": "© {{year}} FinanSys — Todos os direitos reservados"
+  }
+}

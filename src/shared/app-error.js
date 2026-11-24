@@ -1,11 +1,12 @@
 // shared/app-error.js
-// Errores de la API con CÓDIGO ESTABLE. El cliente traduce el código (ARB en Flutter);
-// `msg` (español) se mantiene durante la transición y luego se puede eliminar.
+// Errores de la API con CÓDIGO ESTABLE. El cliente traduce el código (ARB en Flutter).
+// La respuesta ya no incluye texto: solo `code` y `params`. El texto en español de
+// error-codes.json queda como mensaje interno (logs y pruebas).
 //
 //   throw new AppError('AUTH_WRONG_PASSWORD');
 //   throw new AppError('VALIDATION_MISSING_FIELDS', { fields: 'email, password' });
 //
-// Respuesta: { ok:false, code, params, msg }
+// Respuesta: { ok:false, code, params }
 
 const CATALOGO = require('./error-codes.json');
 
@@ -26,11 +27,11 @@ class AppError extends Error {
 // Respuesta de error uniforme. Errores no controlados → 500 genérico (no se filtra e.message).
 const sendError = (res, err) => {
   if (err instanceof AppError) {
-    return res.status(err.statusCode).json({ ok: false, code: err.code, params: err.params, msg: err.message });
+    return res.status(err.statusCode).json({ ok: false, code: err.code, params: err.params });
   }
   console.error('[API] Error no controlado:', err && err.message);
   const e = new AppError('INTERNAL_ERROR');
-  return res.status(500).json({ ok: false, code: e.code, params: {}, msg: e.message });
+  return res.status(500).json({ ok: false, code: e.code, params: {} });
 };
 
 // Para middlewares / rutas que responden sin lanzar.

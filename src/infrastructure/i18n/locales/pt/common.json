@@ -1,0 +1,6 @@
+{
+  "backup": {
+    "notice": "Cópia dos seus dados pessoais. Não inclui senhas.",
+    "filePrefix": "FinanSys_backup"
+  }
+}

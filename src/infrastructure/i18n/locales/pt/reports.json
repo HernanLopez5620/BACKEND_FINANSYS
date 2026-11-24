@@ -1,0 +1,58 @@
+{
+  "file": { "prefix": "relatorio" },
+  "title": "Relatório financeiro",
+  "titleOf": "Relatório financeiro · {{mes}} {{anio}}",
+  "excelTitle": "FinanSys · Relatório de {{periodo}}",
+  "types": { "gasto": "Despesa", "ingreso": "Receita", "ahorro": "Poupança" },
+  "summary": {
+    "income": "Receitas",
+    "expenses": "Despesas",
+    "savings": "Poupança",
+    "balance": "Saldo"
+  },
+  "sections": {
+    "byCategory": "Despesas por categoria",
+    "comparison": "Comparação dos últimos 6 meses",
+    "movements": "Movimentações do mês ({{count}})"
+  },
+  "empty": {
+    "noExpenses": "Sem despesas registradas neste mês.",
+    "noComparison": "Sem dados nos últimos 6 meses.",
+    "noMovements": "Não há movimentações neste mês."
+  },
+  "columns": {
+    "month": "Mês",
+    "income": "Receitas",
+    "expenses": "Despesas",
+    "balance": "Saldo",
+    "date": "Data",
+    "type": "Tipo",
+    "category": "Categoria",
+    "description": "Descrição",
+    "amount": "Valor"
+  },
+  "truncated": "São exibidas as primeiras {{limit}} movimentações do mês.",
+  "footer": {
+    "generated": "FinanSys · Gerado em {{fecha}}",
+    "page": "Página {{n}} de {{total}}"
+  },
+  "excel": {
+    "sheetSummary": "Resumo",
+    "sheetMovements": "Movimentações",
+    "sheetByCategory": "Por categoria",
+    "sheetComparison": "Comparação 6 meses",
+    "user": "Usuário",
+    "generated": "Gerado",
+    "concept": "Conceito",
+    "amount": "Valor",
+    "balanceFormula": "Saldo (receitas − despesas)",
+    "totalExpenses": "Total de despesas",
+    "totalIncome": "Total de receitas",
+    "categoryName": "Categoria",
+    "totalSpent": "Despesa total",
+    "percentOfExpenses": "% da despesa",
+    "total": "Total",
+    "noExpensesMonth": "Sem despesas registradas neste mês",
+    "noComparison": "Sem dados nos últimos 6 meses"
+  }
+}

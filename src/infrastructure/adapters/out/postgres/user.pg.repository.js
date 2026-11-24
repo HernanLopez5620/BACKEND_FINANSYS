@@ -85,6 +85,10 @@ class UserPgRepository extends UserRepositoryPort {
   }
 
   // Sesión única: guardar el sid activo reemplaza (y por tanto invalida) al anterior
+  async setFoto(uid, fotoUrl) {
+    await db.query('UPDATE users SET foto_url = $1 WHERE uid = $2', [fotoUrl, uid]);
+  }
+
   async setSesionId(uid, sid) {
     await db.query('UPDATE users SET sesion_id = $1 WHERE uid = $2', [sid, uid]);
   }

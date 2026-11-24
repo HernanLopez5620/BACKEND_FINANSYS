@@ -25,6 +25,7 @@ class GoogleVerifierService extends GoogleVerifierPort {
         email: (p.email || '').toLowerCase(),
         emailVerified: p.email_verified === true,
         nombre: p.name || p.given_name || '',
+        foto: p.picture || null,
         sub: p.sub,
       };
     } catch (_) {

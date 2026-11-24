@@ -1,5 +1,5 @@
 // infrastructure/i18n/formato.js
-// Meses, fechas y montos según el idioma del reporte (es | en).
+// Meses, fechas y montos según el idioma del reporte (es | en | pt).
 // Las fechas de los movimientos son DATE sin hora: el caso de uso las normaliza a
 // medianoche UTC, por eso aquí se leen con getUTC*.
 
@@ -15,7 +15,7 @@ function nombreMes(mes, locale) {
   return nombre.charAt(0).toUpperCase() + nombre.slice(1);
 }
 
-// es: 05/10/2026   en: 10/05/2026
+// es y pt: 05/10/2026   en: 10/05/2026
 function fechaDia(d, locale) {
   const f = new Date(d);
   const dia = dd(f.getUTCDate()), mes = dd(f.getUTCMonth() + 1), anio = f.getUTCFullYear();
@@ -29,7 +29,7 @@ function fechaHora(d, locale) {
   return normalizarLocale(locale) === 'en' ? `${mes}/${dia}/${anio} ${hora}` : `${dia}/${mes}/${anio} ${hora}`;
 }
 
-// es: $ 1.234.567   en: $ 1,234,567   (pesos, sin decimales)
+// es y pt: $ 1.234.567   en: $ 1,234,567   (pesos, sin decimales)
 function pesos(n, locale) {
   const sep = normalizarLocale(locale) === 'en' ? ',' : '.';
   const v = Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep);

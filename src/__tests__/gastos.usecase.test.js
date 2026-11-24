@@ -28,11 +28,25 @@ describe('CrearGastoUseCase', () => {
     ).rejects.toMatchObject({ statusCode: 400, code: "VALIDATION_MISSING_FIELDS" });
   });
 
-  test('debe asignar categoria_id 6 si tipo es ingreso y no hay categoria', async () => {
+  test('debe rechazar un ingreso si no trae categoria_id', async () => {
+    await expect(
+      crearGasto.execute({
+        userId: 1,
+        monto: 5000,
+        fecha: '2026-05-01',
+        tipo: 'ingreso',
+      })
+    ).rejects.toMatchObject({ statusCode: 400 });
+
+    expect(mockGastoRepository.create).not.toHaveBeenCalled();
+  });
+
+  test('debe crear un ingreso si trae categoria_id', async () => {
     mockGastoRepository.create.mockResolvedValue({ id: 1 });
 
     await crearGasto.execute({
       userId: 1,
+      categoria_id: 6,
       monto: 5000,
       fecha: '2026-05-01',
       tipo: 'ingreso',

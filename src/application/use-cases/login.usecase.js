@@ -49,6 +49,7 @@ class LoginUseCase {
         nombre:   user.nombre,   // ← nuevo
         username: user.username,
         tema:     user.tema || 'claro',
+        foto_url: user.foto_url || null,
         rol:      user.rol  || 'usuario',
       }
     };
