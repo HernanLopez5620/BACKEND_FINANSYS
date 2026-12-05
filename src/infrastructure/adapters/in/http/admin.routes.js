@@ -72,6 +72,24 @@ const createAdminRouter = (adminController) => {
    */
   router.get('/logs', adminController.logs);
 
+  /**
+   * @swagger
+   * /api/v1/admin/estadisticas:
+   *   get:
+   *     summary: Estadísticas para las gráficas del panel (solo administradores)
+   *     tags: [Admin]
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: dias
+   *         schema:
+   *           type: integer
+   *           enum: [7, 30, 90]
+   *         description: Rango en días (por defecto 30)
+   */
+  router.get('/estadisticas', adminController.estadisticas);
+
   return router;
 };
 

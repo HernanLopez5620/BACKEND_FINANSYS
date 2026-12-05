@@ -17,6 +17,8 @@ const LogoutUseCase    = require('../application/use-cases/logout.usecase');
 const AdminPgRepository = require('./adapters/out/postgres/admin.pg.repository');
 const { ResumenAdminUseCase, ListarUsuariosAdminUseCase, ListarLogsAdminUseCase } = require('../application/use-cases/admin.usecase');
 const AdminController   = require('./adapters/in/http/admin.controller');
+const EstadisticasPgRepository = require('./adapters/out/postgres/estadisticas.pg.repository');
+const { EstadisticasAdminUseCase } = require('../application/use-cases/estadisticas-admin.usecase');
 const ExportarReporteUseCase = require('../application/use-cases/exportar-reporte.usecase');
 const PdfExporter       = require('./adapters/out/export/pdf.exporter');
 const ExcelExporter     = require('./adapters/out/export/excel.exporter');
@@ -96,6 +98,7 @@ const adminController = new AdminController({
   resumenAdminUseCase:        new ResumenAdminUseCase(adminRepository),
   listarUsuariosAdminUseCase: new ListarUsuariosAdminUseCase(adminRepository),
   listarLogsAdminUseCase:     new ListarLogsAdminUseCase(adminRepository),
+  estadisticasAdminUseCase:   new EstadisticasAdminUseCase(new EstadisticasPgRepository()),
 });
 
 const userRouter  = createUserRouter(userController);

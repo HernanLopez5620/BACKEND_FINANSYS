@@ -3,10 +3,11 @@
 const { sendError } = require('../../../../shared/app-error');
 
 class AdminController {
-  constructor({ resumenAdminUseCase, listarUsuariosAdminUseCase, listarLogsAdminUseCase }) {
+  constructor({ resumenAdminUseCase, listarUsuariosAdminUseCase, listarLogsAdminUseCase, estadisticasAdminUseCase }) {
     this.resumenAdminUseCase        = resumenAdminUseCase;
     this.listarUsuariosAdminUseCase = listarUsuariosAdminUseCase;
     this.listarLogsAdminUseCase     = listarLogsAdminUseCase;
+    this.estadisticasAdminUseCase   = estadisticasAdminUseCase;
   }
 
   resumen = async (req, res) => {
@@ -31,6 +32,15 @@ class AdminController {
     try {
       const result = await this.listarLogsAdminUseCase.execute(req.query);
       return res.json({ ok: true, ...result });
+    } catch (error) {
+      return sendError(res, error);
+    }
+  };
+
+  estadisticas = async (req, res) => {
+    try {
+      const estadisticas = await this.estadisticasAdminUseCase.execute({ dias: req.query.dias });
+      return res.json({ ok: true, estadisticas });
     } catch (error) {
       return sendError(res, error);
     }
