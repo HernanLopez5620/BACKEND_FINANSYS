@@ -19,6 +19,10 @@ const { ResumenAdminUseCase, ListarUsuariosAdminUseCase, ListarLogsAdminUseCase 
 const AdminController   = require('./adapters/in/http/admin.controller');
 const EstadisticasPgRepository = require('./adapters/out/postgres/estadisticas.pg.repository');
 const { EstadisticasAdminUseCase } = require('../application/use-cases/estadisticas-admin.usecase');
+const { ExportarEstadisticasUseCase } = require('../application/use-cases/exportar-estadisticas.usecase');
+const EstadisticasPdfExporter   = require('./adapters/out/export/estadisticas-pdf.exporter');
+const EstadisticasExcelExporter = require('./adapters/out/export/estadisticas-excel.exporter');
+const { generarGraficos }       = require('./adapters/out/export/estadisticas-charts');
 const ExportarReporteUseCase = require('../application/use-cases/exportar-reporte.usecase');
 const PdfExporter       = require('./adapters/out/export/pdf.exporter');
 const ExcelExporter     = require('./adapters/out/export/excel.exporter');
@@ -94,11 +98,18 @@ const gastoController = new GastoController({
 });
 
 const adminRepository = new AdminPgRepository();
+const estadisticasAdminUseCase = new EstadisticasAdminUseCase(new EstadisticasPgRepository());
+const exportarEstadisticasUseCase = new ExportarEstadisticasUseCase({
+  estadisticasAdminUseCase,
+  exporters: { pdf: new EstadisticasPdfExporter(), xlsx: new EstadisticasExcelExporter() },
+  graficos: generarGraficos,
+});
 const adminController = new AdminController({
   resumenAdminUseCase:        new ResumenAdminUseCase(adminRepository),
   listarUsuariosAdminUseCase: new ListarUsuariosAdminUseCase(adminRepository),
   listarLogsAdminUseCase:     new ListarLogsAdminUseCase(adminRepository),
-  estadisticasAdminUseCase:   new EstadisticasAdminUseCase(new EstadisticasPgRepository()),
+  estadisticasAdminUseCase,
+  exportarEstadisticasUseCase,
 });
 
 const userRouter  = createUserRouter(userController);

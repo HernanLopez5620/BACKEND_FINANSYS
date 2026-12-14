@@ -90,6 +90,37 @@ const createAdminRouter = (adminController) => {
    */
   router.get('/estadisticas', adminController.estadisticas);
 
+  /**
+   * @swagger
+   * /api/v1/admin/estadisticas/exportar:
+   *   get:
+   *     summary: Descarga las estadísticas con sus gráficas en PDF o Excel (solo administradores)
+   *     tags: [Admin]
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: formato
+   *         required: true
+   *         schema:
+   *           type: string
+   *           enum: [pdf, xlsx]
+   *       - in: query
+   *         name: dias
+   *         schema:
+   *           type: integer
+   *           enum: [7, 30, 90]
+   *       - in: query
+   *         name: idioma
+   *         schema:
+   *           type: string
+   *           enum: [es, en, pt]
+   *     responses:
+   *       200:
+   *         description: Archivo PDF o XLSX
+   */
+  router.get('/estadisticas/exportar', adminController.exportarEstadisticas);
+
   return router;
 };
 
