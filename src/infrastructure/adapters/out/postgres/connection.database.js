@@ -1,12 +1,12 @@
 // infrastructure/adapters/out/postgres/connection.database.js
 // Conexión a PostgreSQL. Todos los datos vienen del archivo .env:
-// aquí NO se escribe ninguna contraseña.
+
 
 require('dotenv').config();
 const { Pool } = require('pg');
 
 if (!process.env.DB_PASSWORD) {
-  console.error('Q8l0dvF4kthg1L0w1LY0pg_P');
+  console.error('[DB] Falta DB_PASSWORD en el archivo .env');
   process.exit(1);
 }
 
