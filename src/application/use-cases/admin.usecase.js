@@ -18,7 +18,7 @@ class ListarUsuariosAdminUseCase {
 class ListarLogsAdminUseCase {
   constructor(adminRepository) { this.adminRepository = adminRepository; }
 
-  async execute({ uid, metodo, errores, page, limit } = {}) {
+  async execute({ uid, q, metodo, errores, page, limit } = {}) {
     const metodos = ['GET', 'POST', 'PUT', 'DELETE'];
     const m = (metodo || '').toString().toUpperCase();
 
@@ -27,8 +27,12 @@ class ListarLogsAdminUseCase {
       throw new AppError('VALIDATION_INVALID_UID');
     }
 
+    // Búsqueda por persona (nombre, usuario o correo): sin espacios sobrantes, máx. 100 letras.
+    const busqueda = (q || '').toString().trim().slice(0, 100);
+
     return this.adminRepository.listarLogs({
       uid:         uidNum,
+      q:           busqueda || null,
       metodo:      metodos.includes(m) ? m : null,
       soloErrores: errores === 'true' || errores === true,
       page:        Math.max(parseInt(page, 10)  || 1, 1),

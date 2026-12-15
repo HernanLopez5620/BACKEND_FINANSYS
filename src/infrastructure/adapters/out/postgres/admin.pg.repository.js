@@ -5,6 +5,11 @@
 const AdminRepositoryPort = require('../../../../domain/ports/admin.repository.port');
 const db                  = require('./connection.database');
 
+// Convierte lo que escribió el admin en un patrón para ILIKE ('%texto%'),
+// escapando los comodines (\ % _) para que se busquen como texto normal.
+const patronLike = (texto) =>
+  texto ? `%${texto.replace(/[\\%_]/g, (c) => '\\' + c)}%` : null;
+
 class AdminPgRepository extends AdminRepositoryPort {
 
   async resumen() {
@@ -25,9 +30,7 @@ class AdminPgRepository extends AdminRepositoryPort {
   }
 
   async listarUsuarios(busqueda) {
-    const patron = busqueda
-      ? `%${busqueda.replace(/[\\%_]/g, (c) => '\\' + c)}%`
-      : null;
+    const patron = patronLike(busqueda);
 
     const { rows } = await db.query(
       `SELECT u.uid, u.email, u.nombre, u.username, u.rol, u.activo, u.created_at,
@@ -52,18 +55,31 @@ class AdminPgRepository extends AdminRepositoryPort {
     return rows;
   }
 
-  // filtros: { uid, metodo, soloErrores, page, limit }
-  async listarLogs({ uid, metodo, soloErrores, page, limit }) {
+  // filtros: { uid, q, metodo, soloErrores, page, limit }
+  //   q = texto a buscar en el nombre, el usuario o el correo de quien hizo la acción
+  async listarLogs({ uid, q, metodo, soloErrores, page, limit }) {
     const where  = [];
     const params = [];
 
     if (uid)         { params.push(uid);    where.push(`l.user_id = $${params.length}`); }
     if (metodo)      { params.push(metodo); where.push(`l.metodo = $${params.length}`); }
     if (soloErrores) { where.push('l.status_code >= 400'); }
+    if (q) {
+      params.push(patronLike(q));
+      const n = params.length;
+      where.push(`(u.username ILIKE $${n} OR u.nombre ILIKE $${n} OR u.email ILIKE $${n})`);
+    }
 
     const cond = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
-    const total = await db.query(`SELECT COUNT(*)::int AS total FROM logs l ${cond}`, params);
+    // El JOIN con users también va en el conteo: la búsqueda filtra por columnas de users.
+    const total = await db.query(
+      `SELECT COUNT(*)::int AS total
+         FROM logs l
+         LEFT JOIN users u ON u.uid = l.user_id
+         ${cond}`,
+      params
+    );
 
     const datos = await db.query(
       `SELECT l.id, l.user_id, u.username, u.email,
