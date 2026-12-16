@@ -19,6 +19,10 @@
     "status": 400,
     "msg": "Tema inválido"
   },
+  "VALIDATION_AVATAR_INVALID": {
+    "status": 400,
+    "msg": "Avatar inválido"
+  },
   "VALIDATION_INVALID_FORMAT": {
     "status": 400,
     "msg": "Formato inválido: usa 'pdf' o 'xlsx'"

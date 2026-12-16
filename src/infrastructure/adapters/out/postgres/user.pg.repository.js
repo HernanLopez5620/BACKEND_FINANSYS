@@ -46,7 +46,8 @@ class UserPgRepository extends UserRepositoryPort {
     return new User(result.rows[0]);
   }
 
-  async updateProfile(uid, { nombre, username, password }) {
+  // foto_url: undefined = no tocar · null = quitar · texto = guardar (ya validado en el caso de uso)
+  async updateProfile(uid, { nombre, username, password, foto_url }) {
     const fields = [];
     const values = [];
     let i = 1;
@@ -73,12 +74,17 @@ class UserPgRepository extends UserRepositoryPort {
       values.push(hashed);
     }
 
+    if (foto_url !== undefined) {
+      fields.push(`foto_url = $${i++}`);
+      values.push(foto_url);
+    }
+
     if (fields.length === 0) return null;
 
     values.push(uid);
     const result = await db.query(
       `UPDATE users SET ${fields.join(', ')} WHERE uid = $${i} 
-       RETURNING uid, email, nombre, username, activo, rol, created_at`,
+       RETURNING uid, email, nombre, username, activo, tema, rol, created_at, foto_url`,
       values
     );
     return result.rows[0];
@@ -102,12 +108,12 @@ class UserPgRepository extends UserRepositoryPort {
   }
 
   async updateTema(uid, tema) {
-  const result = await db.query(
-    `UPDATE users SET tema = $1 WHERE uid = $2
-     RETURNING uid, email, nombre, username, activo, tema, rol, created_at`,
-    [tema, uid]
-  );
-  return result.rows[0];
+    const result = await db.query(
+      `UPDATE users SET tema = $1 WHERE uid = $2
+       RETURNING uid, email, nombre, username, activo, tema, rol, created_at`,
+      [tema, uid]
+    );
+    return result.rows[0];
   }
 }
 

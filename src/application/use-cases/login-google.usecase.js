@@ -5,6 +5,7 @@
 //  - Si el correo ya existe, se entra a esa cuenta; si no, se crea una nueva.
 //  - Respeta la sesión única: igual que el login normal, invalida la sesión anterior.
 const { AppError } = require('../../shared/app-error');
+const { esAvatar } = require('../../domain/avatares');
 
 const bcrypt = require('bcryptjs');
 const jwt    = require('jsonwebtoken');
@@ -64,8 +65,9 @@ class LoginGoogleUseCase {
 
     // Foto de perfil de Google: solo se guarda una URL https de tamaño razonable,
     // y solo si cambió (así no se escribe en la base en cada inicio de sesión).
+    // Si el usuario eligió un avatar del catálogo, se respeta y NO se pisa con la de Google.
     const foto = fotoValida(g.foto);
-    if (foto && foto !== user.foto_url) {
+    if (foto && !esAvatar(user.foto_url) && foto !== user.foto_url) {
       await this.userRepository.setFoto(user.uid, foto);
       user.foto_url = foto;
     }
